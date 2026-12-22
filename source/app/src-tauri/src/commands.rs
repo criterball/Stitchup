@@ -1675,10 +1675,14 @@ fn ocr_helper() -> Option<PathBuf> {
         if let Some(dir) = exe.parent() {
             c.push(dir.join("stitchup-ocr")); // inside Stitchup.app/Contents/MacOS
         }
+        // Dev and test builds run from src-tauri/target/…; the helper is in src-tauri/binaries.
+        // Found at run time: env!("CARGO_MANIFEST_DIR") would put the builder's home folder in the app.
+        if let Some(src) = exe.ancestors().find(|p| p.ends_with("target")).and_then(|t| t.parent()) {
+            let dev = src.join("binaries");
+            c.push(dev.join("stitchup-ocr-universal-apple-darwin"));
+            c.push(dev.join(format!("stitchup-ocr-{}-apple-darwin", if cfg!(target_arch = "aarch64") { "aarch64" } else { "x86_64" })));
+        }
     }
-    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("binaries");
-    c.push(dev.join("stitchup-ocr-universal-apple-darwin"));
-    c.push(dev.join(format!("stitchup-ocr-{}-apple-darwin", if cfg!(target_arch = "aarch64") { "aarch64" } else { "x86_64" })));
     c.into_iter().find(|p| p.is_file())
 }
 
