@@ -1288,3 +1288,12 @@ project root on 2026-09-30 13:51 from outside this session — decide its fate.
   print_window: desktop only. fonts.rs: /system/fonts, /product/fonts on Android.
 - Frontend: baseName() for content:// URIs (falls back to "Document.pdf").
 - Not yet: printing, OCR, open_url on Android; touch-first layout; real-device testing.
+
+2026-12-24 — ANDROID: STATUS BAR FIX (APK of v0.18.0 replaced)
+- Android 15+ draws apps edge to edge: the ribbon sat under the status bar. packaging/android/MainActivity.kt
+  replaces the generated activity and pads the content by system bars, camera cutout and keyboard.
+  Copied after `tauri android init` by both the workflow and the local script.
+- packaging/android/build-local.sh: local Windows build (ARM64 + x86_64) with the portable tools. Permanent
+  key private/android/local.p12 (git-ignored; keep a backup): updates install over each other from now on;
+  the first test APK must be uninstalled once.
+- Not yet: real-device testing.

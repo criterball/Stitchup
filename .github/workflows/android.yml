@@ -46,7 +46,10 @@ jobs:
 
       - name: Android project
         working-directory: source/app
-        run: npx tauri android init --ci
+        run: |
+          npx tauri android init --ci
+          # Keeps the app clear of the status bar, navigation strip, camera cutout and keyboard.
+          cp ../../packaging/android/MainActivity.kt src-tauri/gen/android/app/src/main/java/com/stitchup/editor/MainActivity.kt
 
       - name: Build APK (ARM64 tablets/phones + x86_64 Chromebooks/emulators)
         working-directory: source/app
