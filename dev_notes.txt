@@ -1321,3 +1321,8 @@ project root on 2026-09-30 13:51 from outside this session — decide its fate.
 - Building the app with cargo 1.98 + MinGW needs a build/build/webview2-com-sys-*/out/x64/WebView2Loader.dll folder in
   the target dir (tauri-build 2.6.3 does not know the new layout); test programs need a Common-Controls 6 manifest.
 - NEXT: commit + push (ask first), 0.18.1 on all platforms.
+
+2026-12-30 — v0.18.1: REDACT + DETECT FIELDS (not released yet)
+- Detect Fields waits for the current version of the document to be bound (store.detectFields); the fault above is gone.
+- e2e on Windows 89/92: the other 3 are OCR (2) and the chmod folder.
+- NEXT: builds for all platforms, macOS build on a Mac, release; then delete the old macOS zips.

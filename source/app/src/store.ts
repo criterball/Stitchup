@@ -823,10 +823,15 @@ export const store = {
   /** Forms ▸ Detect Fields: scan every page for boxes and lines to fill in. */
   async detectFields() {
     const doc = state.doc;
-    const session = state.session;
-    if (!doc || !session || state.busy) return;
+    if (!doc || !state.session || state.busy) return;
     set({ busy: true, suggestions: null, tool: null, fieldSel: null, statusMessage: tr("Looking for fields…") });
     try {
+      // Right after a save or an edit the previous version is still bound and
+      // is about to be destroyed: scan the current one.
+      const bound = () => state.session?.doc.path === doc.path && state.session.doc.bytesB64 === doc.bytesB64;
+      for (let i = 0; !bound() && state.doc === doc && i < 600; i++) await new Promise((res) => setTimeout(res, 50));
+      const session = state.session;
+      if (state.doc !== doc || !session) return;
       const taken: Record<number, number[][]> = {};
       for (const f of await cmdListFields().catch(() => [])) for (const w of f.widgets) (taken[w.page] ??= []).push(w.rect);
       const found: Suggestion[] = [];
