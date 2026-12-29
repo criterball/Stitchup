@@ -9,12 +9,16 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use lopdf::content::{Content, Operation};
+use lopdf::content::Operation;
 use lopdf::{dictionary, Document as PdfDoc, Object, ObjectId, Stream, StringFormat};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{EngineError, ErrorCode};
 use crate::textedit::{font_info, interpret_page, interpret_with, mul, FontInfo, Interpreted, Item, PathObj, Show, M};
+
+mod redact;
+pub(crate) use redact::MARK as REDACTION_MARK;
+pub use redact::{redact, Journal};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct PageObject {
@@ -57,9 +61,15 @@ fn fill_hex(fill: &[Operation]) -> Option<String> {
 pub struct RedactReport {
     pub glyphs_removed: usize,
     pub images_removed: usize,
-    /// Images/graphics only partly under the box: covered, not removed.
+    /// Images only partly under the box: the pixels under it are blanked.
     pub images_covered: usize,
+    /// Drawings (or parts of them, such as letters turned into outlines).
+    pub drawings_removed: usize,
+    /// Complex drawings only partly under the box: covered, not removed.
+    pub drawings_covered: usize,
     pub annotations_removed: usize,
+    /// The document is digitally signed: saving it now ends those signatures.
+    pub signed: bool,
 }
 
 fn r(v: f64) -> Object {
@@ -125,16 +135,14 @@ struct PageContent {
     page: ObjectId,
     ops: Vec<Operation>,
     fonts: BTreeMap<Vec<u8>, FontInfo>,
-    parsed: Interpreted,
     #[allow(dead_code)]
     xobjects: HashMap<Vec<u8>, bool>, // name → is image
 }
 
 fn load(doc: &PdfDoc, page_no: u32) -> Result<PageContent, EngineError> {
     let page = *doc.get_pages().get(&page_no).ok_or_else(|| crate::err!(ErrorCode::ValidationFailed, "no page {page_no}"))?;
-    let ops = doc.get_and_decode_page_content(page)?.operations;
+    let ops = crate::content::page_ops(doc, page)?;
     let fonts: BTreeMap<Vec<u8>, FontInfo> = doc.get_page_fonts(page)?.into_iter().map(|(k, d)| (k, font_info(doc, d))).collect();
-    let parsed = interpret_page(doc, &ops, &fonts);
     let mut xobjects = HashMap::new();
     if let Some(Object::Dictionary(res)) = crate::model::inherited(doc, page, b"Resources") {
         let xo = match res.get(b"XObject") {
@@ -150,12 +158,12 @@ fn load(doc: &PdfDoc, page_no: u32) -> Result<PageContent, EngineError> {
             xobjects.insert(k.clone(), sub.as_deref() == Some(b"Image"));
         }
     }
-    Ok(PageContent { page, ops, fonts, parsed, xobjects })
+    Ok(PageContent { page, ops, fonts, xobjects })
 }
 
 /// Write `ops` back as the page's single (new) content stream.
 fn store(doc: &mut PdfDoc, pc: &PageContent, ops: Vec<Operation>) -> Result<(), EngineError> {
-    let data = Content { operations: ops }.encode()?;
+    let data = crate::content::encode(ops)?;
     let mut s = Stream::new(dictionary! {}, data);
     let _ = s.compress();
     let id = doc.add_object(s);
@@ -313,7 +321,7 @@ fn scopes(doc: &PdfDoc, pc: &PageContent) -> Vec<Scope> {
                 if out[i].form == Some(*id) || out.iter().any(|sc| sc.form == Some(*id) && out[i].chain.starts_with(&sc.chain)) {
                     continue;
                 }
-                let Ok(ops) = s.decompressed_content().and_then(|c| Content::decode(&c)).map(|c| c.operations) else { continue };
+                let Some(ops) = s.decompressed_content().ok().and_then(|c| crate::content::decode(&c).ok()) else { continue };
                 let (resources, own) = match s.dict.get(b"Resources") {
                     Ok(Object::Dictionary(r)) => (r.clone(), true),
                     Ok(Object::Reference(r)) => (doc.get_object(*r).and_then(Object::as_dict).cloned().unwrap_or_default(), true),
@@ -448,7 +456,7 @@ fn write_edits(doc: &mut PdfDoc, pc: &PageContent, all: &[Scope], mut edits: BTr
         } else if !sc.own_resources {
             dict.set("Resources", Object::Dictionary(sc.resources.clone()));
         }
-        let mut ns = Stream::new(dict, Content { operations: Edits::content(e.repl, e.whole, &sc.ops) }.encode()?);
+        let mut ns = Stream::new(dict, crate::content::encode(Edits::content(e.repl, e.whole, &sc.ops))?);
         let _ = ns.compress();
         let nid = doc.add_object(ns);
         // Rename the Do in the parent.
@@ -587,8 +595,17 @@ fn original_array(op: &Operation) -> Vec<Object> {
     }
 }
 
+fn push_kern(arr: &mut Vec<Object>, k: f64) {
+    if let Some(Object::Real(last)) = arr.last_mut() {
+        *last = (*last as f64 + k) as f32;
+    } else {
+        arr.push(r(k));
+    }
+}
+
 /// TJ array keeping only glyphs for which `keep` is true; removed glyphs
-/// become kerning of exactly their advance, so nothing else moves.
+/// become kerning of exactly their advance, so nothing else moves. Neighbouring
+/// numbers are added up: one per glyph would give the removed letters away.
 fn filtered_array(s: &Show, keep: impl Fn(&Item) -> bool) -> (Vec<Object>, usize) {
     let mut arr = vec![];
     let mut cur: Vec<u8> = vec![];
@@ -609,13 +626,13 @@ fn filtered_array(s: &Show, keep: impl Fn(&Item) -> bool) -> (Vec<Object>, usize
                     flush(&mut cur, &mut arr);
                     removed += 1;
                     if unit.abs() > 1e-9 {
-                        arr.push(r(-adv / unit * 1000.0));
+                        push_kern(&mut arr, -adv / unit * 1000.0);
                     }
                 }
             }
             Item::Kern(k) => {
                 flush(&mut cur, &mut arr);
-                arr.push(r(*k));
+                push_kern(&mut arr, *k);
             }
         }
     }
@@ -949,65 +966,6 @@ fn hex_rgb(h: &str) -> Option<[f64; 3]> {
     }
     let c = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).ok().map(|v| v as f64 / 255.0);
     Some([c(0)?, c(2)?, c(4)?])
-}
-
-/// TRUE redaction of `rect` (user space) on a page.
-pub fn redact(doc: &mut PdfDoc, page_no: u32, rect: [f64; 4]) -> Result<RedactReport, EngineError> {
-    let rect = norm(rect);
-    if rect[2] - rect[0] < 1.0 || rect[3] - rect[1] < 1.0 {
-        return Err(crate::err!(ErrorCode::ValidationFailed, "drag a larger area to redact"));
-    }
-    let pc = load(doc, page_no)?;
-    let mut report = RedactReport::default();
-    let mut repl = HashMap::new();
-    for s in &pc.parsed.shows {
-        let hit = |it: &Item| match it {
-            Item::Glyph { x, adv, .. } => intersects(&glyph_box(s, *x, *adv), &rect),
-            Item::Kern(_) => false,
-        };
-        if !s.items.iter().any(&hit) {
-            continue;
-        }
-        let (arr, removed) = filtered_array(s, |it| !hit(it));
-        report.glyphs_removed += removed;
-        repl.insert(s.op, as_tj(&pc.ops[s.op], arr));
-    }
-    for d in &pc.parsed.draws {
-        let b = bbox(&d.ctm, 0.0, 0.0, 1.0, 1.0);
-        if !intersects(&b, &rect) {
-            continue;
-        }
-        if inside(&b, &rect) {
-            repl.insert(d.op, vec![]);
-            report.images_removed += 1;
-        } else {
-            report.images_covered += 1;
-        }
-    }
-    let ops = rebuild(&pc.ops, repl);
-    store(doc, &pc, ops)?;
-    // Annotations touching the area go too (their text could reveal content).
-    for (id, _, a) in crate::annots::rects(doc, page_no) {
-        if intersects(&a, &rect) {
-            crate::annots::delete(doc, page_no, id)?;
-            report.annotations_removed += 1;
-        }
-    }
-    let page = pc.page;
-    crate::docops::append_to_page(
-        doc,
-        page,
-        vec![
-            Operation::new("q", vec![]),
-            Operation::new("g", vec![0.into()]),
-            Operation::new("re", vec![r(rect[0]), r(rect[1]), r(rect[2] - rect[0]), r(rect[3] - rect[1])]),
-            Operation::new("f", vec![]),
-            Operation::new("Q", vec![]),
-        ],
-        vec![],
-        vec![],
-    )?;
-    Ok(report)
 }
 
 // ------------------------------------------------------------------ images

@@ -181,9 +181,7 @@ fn appearance(doc: &mut PdfDoc, w: f64, h: f64, lines: &[String]) -> ObjectId {
 pub fn sign_document(doc: &PdfDoc, spec: &SignSpec) -> Result<Vec<u8>, EngineError> {
     let mut d = doc.clone();
     d.trailer.remove(b"Encrypt");
-    let mut base = Vec::new();
-    d.save_to(&mut base)?;
-    sign_bytes(base, spec)
+    sign_bytes(crate::ops::clean_bytes(&d)?, spec)
 }
 
 /// Sign an existing PDF file's bytes as an INCREMENTAL UPDATE: `base` is kept

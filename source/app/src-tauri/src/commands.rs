@@ -62,8 +62,7 @@ pub fn read_path(p: &std::path::Path) -> std::io::Result<Vec<u8>> {
 /// straight through for content:// URIs.
 fn core_commit(doc: &mut PdfDoc, target: &std::path::Path) -> Result<CommitResult, EngineError> {
     if is_uri(target) {
-        let mut data = Vec::new();
-        doc.save_to(&mut data)?;
+        let data = stitchup_core::ops::clean_bytes(doc)?;
         return write_atomic(target, &data);
     }
     stitchup_core::ops::commit_export(doc, target)
@@ -1257,11 +1256,18 @@ pub fn redact_area(st: tauri::State<'_, Mutex<SessionState>>, page: u32, rect: [
 
 pub fn redact_area_inner(st: &Mutex<SessionState>, page: u32, rect: [f64; 4]) -> Result<Value, EngineError> {
     let mut g = lock(st)?;
-    let mut report = objects::RedactReport::default();
+    let mut done = (objects::RedactReport::default(), objects::Journal::new());
     let pages = logged(&mut g, "Redact", |doc| {
-        report = objects::redact(doc, page, rect)?;
+        done = objects::redact(doc, page, rect)?;
         Ok(())
     })?;
+    // Form fields, pop-ups and structure texts changed besides the page: undo restores them too.
+    let (report, journal) = done;
+    let after = journal.iter().map(|(id, _)| (*id, g.doc.as_ref().and_then(|d| d.objects.get(id).cloned()))).collect();
+    if let Some(rec) = g.oplog.undo.last_mut() {
+        rec.before.extra = journal;
+        rec.after.extra = after;
+    }
     Ok(serde_json::json!({ "pages": pages, "report": report }))
 }
 
@@ -1877,8 +1883,7 @@ pub fn save_recovery_inner(st: &Mutex<SessionState>) -> Result<usize, EngineErro
         if !s.dirty() {
             continue; // nothing unsaved worth keeping
         }
-        let mut bytes = Vec::new();
-        doc.clone().save_to(&mut bytes).map_err(|e| EngineError::new(ErrorCode::IoError, e.to_string()))?;
+        let bytes = stitchup_core::ops::clean_bytes(doc)?;
         let file = dir.join(format!("rec_{pid}_{id}.pdf"));
         write_atomic(&file, &bytes)?;
         let (name, original_path) = session_name(s);

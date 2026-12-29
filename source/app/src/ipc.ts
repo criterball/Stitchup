@@ -112,6 +112,9 @@ export interface RedactReport {
   glyphs_removed: number;
   images_removed: number;
   images_covered: number;
+  drawings_removed: number;
+  drawings_covered: number;
+  signed: boolean;
   annotations_removed: number;
 }
 export const cmdRedact = (page: number, rect: number[]) => cmd<{ pages: PageMeta[]; report: RedactReport }>("redact_area", { page, rect });

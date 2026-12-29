@@ -27,9 +27,9 @@ pub struct DownsampleReport {
 fn image_dpi(doc: &PdfDoc) -> BTreeMap<ObjectId, f64> {
     let mut out: BTreeMap<ObjectId, f64> = BTreeMap::new();
     for (_, page) in doc.get_pages() {
-        let Ok(content) = doc.get_and_decode_page_content(page) else { continue };
+        let Ok(ops) = crate::content::page_ops(doc, page) else { continue };
         let fonts: BTreeMap<Vec<u8>, FontInfo> = doc.get_page_fonts(page).unwrap_or_default().into_iter().map(|(k, d)| (k, font_info(doc, d))).collect();
-        let parsed = interpret_page(doc, &content.operations, &fonts);
+        let parsed = interpret_page(doc, &ops, &fonts);
         let xobjects = match crate::model::inherited(doc, page, b"Resources") {
             Some(Object::Dictionary(res)) => match res.get(b"XObject") {
                 Ok(Object::Dictionary(d)) => d.clone(),
@@ -239,4 +239,118 @@ pub fn downsample_images(doc: &mut PdfDoc, target_dpi: f64, quality: u8) -> Down
         }
     }
     rep
+}
+
+// ------------------------------------------------- blacking out part of an image
+
+/// Colour components per pixel, for any colour space whose samples can be blanked.
+fn samples(doc: &PdfDoc, d: &lopdf::Dictionary) -> Option<usize> {
+    if d.get(b"ImageMask").and_then(Object::as_bool).unwrap_or(false) {
+        return Some(1);
+    }
+    let get = |o: &Object| match o {
+        Object::Reference(r) => doc.get_object(*r).ok().cloned(),
+        o => Some(o.clone()),
+    };
+    match get(d.get(b"ColorSpace").ok()?)? {
+        Object::Name(n) => match n.as_slice() {
+            b"DeviceGray" | b"CalGray" => Some(1),
+            b"DeviceRGB" | b"CalRGB" => Some(3),
+            b"DeviceCMYK" => Some(4),
+            _ => None,
+        },
+        Object::Array(a) => match a.first()?.as_name().ok()? {
+            b"DeviceGray" | b"CalGray" | b"Indexed" | b"Separation" => Some(1),
+            b"DeviceRGB" | b"CalRGB" | b"Lab" => Some(3),
+            b"DeviceCMYK" => Some(4),
+            b"ICCBased" => usize::try_from(int(&get(a.get(1)?)?.as_stream().ok()?.dict, b"N")).ok().filter(|n| (1..=4).contains(n)),
+            b"DeviceN" => Some(get(a.get(1)?)?.as_array().ok()?.len()),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// A copy of an image drawn with `ctm` whose pixels under `rect` (page space)
+/// are blanked, together with its transparency mask (left in the dictionary as
+/// a stream for the caller to add). None when the format can't be rewritten.
+pub(crate) fn black_out(doc: &PdfDoc, s: &Stream, ctm: &[f64; 6], rect: &[f64; 4]) -> Option<Stream> {
+    let d = &s.dict;
+    let (w, h) = (usize::try_from(int(d, b"Width")).ok()?, usize::try_from(int(d, b"Height")).ok()?);
+    if w == 0 || h == 0 {
+        return None;
+    }
+    // A pixel counts as covered when any of it is under the box.
+    let (fw, fh) = (w as f64, h as f64);
+    let (ex, ey) = ((ctm[0].abs() / fw + ctm[2].abs() / fh) / 2.0, (ctm[1].abs() / fw + ctm[3].abs() / fh) / 2.0);
+    let covered = |x: usize, y: usize| {
+        let (u, v) = ((x as f64 + 0.5) / fw, 1.0 - (y as f64 + 0.5) / fh);
+        let (px, py) = (u * ctm[0] + v * ctm[2] + ctm[4], u * ctm[1] + v * ctm[3] + ctm[5]);
+        px + ex > rect[0] && px - ex < rect[2] && py + ey > rect[1] && py - ey < rect[3]
+    };
+    let names = filters(d);
+    let (data, filter) = if names.len() == 1 && names[0] == b"DCTDecode" {
+        let mut dec = jpeg_decoder::Decoder::new(std::io::Cursor::new(&s.content));
+        let mut px = dec.decode().ok()?;
+        let info = dec.info()?;
+        let (n, ct) = match info.pixel_format {
+            jpeg_decoder::PixelFormat::L8 => (1, jpeg_encoder::ColorType::Luma),
+            jpeg_decoder::PixelFormat::RGB24 => (3, jpeg_encoder::ColorType::Rgb),
+            _ => return None,
+        };
+        if info.width as usize != w || info.height as usize != h {
+            return None;
+        }
+        for y in 0..h {
+            for x in (0..w).filter(|x| covered(*x, y)) {
+                px[(y * w + x) * n..][..n].fill(0);
+            }
+        }
+        let mut out = Vec::new();
+        jpeg_encoder::Encoder::new(&mut out, 93).encode(&px, w as u16, h as u16, ct).ok()?;
+        (out, "DCTDecode")
+    } else {
+        if !names.iter().all(|f| matches!(f.as_slice(), b"FlateDecode" | b"LZWDecode" | b"ASCII85Decode")) {
+            return None;
+        }
+        // Row prediction is undone only for one plain parameter dictionary.
+        match d.get(b"DecodeParms") {
+            Err(_) | Ok(Object::Null) => {}
+            Ok(Object::Dictionary(p)) if int(p, b"Predictor") != 2 => {}
+            Ok(_) => return None,
+        }
+        let bits = if d.get(b"ImageMask").and_then(Object::as_bool).unwrap_or(false) { 1 } else { usize::try_from(int(d, b"BitsPerComponent")).ok()? } * samples(doc, d)?;
+        let row = (w * bits).div_ceil(8);
+        let mut px = if names.is_empty() { s.content.clone() } else { s.decompressed_content().ok()? };
+        if bits == 0 || px.len() < row * h {
+            return None;
+        }
+        px.truncate(row * h);
+        for y in 0..h {
+            for x in (0..w).filter(|x| covered(*x, y)) {
+                if bits % 8 == 0 {
+                    px[y * row + x * bits / 8..][..bits / 8].fill(0);
+                } else {
+                    for b in x * bits..(x + 1) * bits {
+                        px[y * row + b / 8] &= !(0x80 >> (b % 8));
+                    }
+                }
+            }
+        }
+        (flate(&px), "FlateDecode")
+    };
+    let mut nd = d.clone();
+    for k in [&b"DecodeParms"[..], b"Alternates", b"Metadata", b"OPI", b"PieceInfo", b"Length"] {
+        nd.remove(k);
+    }
+    nd.set("Filter", Object::Name(filter.as_bytes().to_vec()));
+    for key in [&b"SMask"[..], b"Mask"] {
+        if let Ok(Object::Reference(m)) = d.get(key) {
+            let mask = black_out(doc, doc.get_object(*m).ok()?.as_stream().ok()?, ctm, rect)?;
+            nd.set(key, Object::Stream(mask));
+        }
+    }
+    let mut ns = Stream::new(nd, data);
+    ns.allows_compression = false;
+    Some(ns)
 }

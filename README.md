@@ -25,6 +25,12 @@ replaced when you save.
 | ![QuickSign: creating a handwritten signature from a scanned image, locked with a password (Blue scheme)](docs/screenshots/quicksign-blue.png) | |
 | QuickSign: your handwritten signature from a JPG, GIF or PNG | |
 
+> **⚠ Redact in version 0.18.0 and earlier is not safe.** The area looks black, but
+> the text or picture under it can still be in the saved file and can be read with
+> other tools. Don't use those versions to hide anything private, and treat files
+> already redacted with them as not redacted. If you still have the original, redact
+> it again with version 0.18.1 or later (not released yet).
+
 ## Download
 
 Get the latest `Stitchup-macOS-universal-*.zip` from
@@ -53,7 +59,12 @@ not notarized. The first time you open it, right-click it and choose
   sticky notes, text boxes, shapes (rectangle, oval, line, arrow), stamps,
   links and freehand pen. All are real PDF annotations, so they look the same
   in Preview and Acrobat.
-- **Redact:** what is under the box is removed from the file, not just covered.
+- **Redact:** what is under the box is removed from the file, not just covered
+  (version 0.18.1 and later): text, pictures or the covered part of them, drawings,
+  notes and form fields, also inside grouped drawings. If something can't be removed
+  safely, nothing is redacted and the app says so. Bookmarks, attachments and the
+  document's title and other properties are not checked. A complex drawing only
+  partly under the box is covered, not removed; the app tells you when that happens.
 - **Content tools (Pages tab):** select, move and delete text, images, shapes (lines,
   rectangles, filled areas) and annotations — also inside grouped drawings,
   where text can be edited in place too.

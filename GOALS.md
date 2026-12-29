@@ -62,7 +62,7 @@ Duplicates removed, Nitro / macOS layout: Print Preview and Print to PDF folded 
 | F1 | Open password-protected PDFs | ✅ |
 | F2 | Encrypt (AES-256 — stronger than the Windows RC4) | ✅ |
 | F3 | Watermark | ✅ |
-| F4 | True redaction (content removed, not covered) — text glyphs and whole images under the box removed; partly-covered images are blacked out | ✅ |
+| F4 | True redaction (content removed, not covered) — text, pictures (or the covered part of them), drawings, notes and form fields under the box removed from the saved file, also inside grouped drawings; refuses when something can't be removed safely. **Not safe in 0.18.0 and earlier** (content stayed in the file); fixed for 0.18.1, tested, not released yet. Not checked: bookmarks, attachments, document properties, text inside fill patterns | 🔨 |
 | F5 | Fill AcroForms — text, multi-line, checkbox, radio, drop-down; appearances regenerated (shows in Preview/Acrobat); undoable | ✅ |
 | F6 | Digital signature — self-signed RSA-2048 / SHA-256 PKCS#7, visible box (any script: installed fonts with per-character fallback, long lines narrowed to fit); verified with OpenSSL. Signing or saving (⌘S) an already-signed PDF — edited or not — appends an incremental update, so every earlier signature stays valid (three signatures verified with OpenSSL) | ✅ |
 | F7 | QuickSign (Nitro-style handwritten signature): from JPG / GIF / PNG or drawn with mouse / trackpad / pen (smoothed, speed-sensitive width, black or blue ink), trimmed, white made transparent; optionally kept, optionally password-locked (AES-256-GCM, PBKDF2 600 000 rounds, file 0600); unlock on use; manage / delete (locked ones need the password) | ✅ |

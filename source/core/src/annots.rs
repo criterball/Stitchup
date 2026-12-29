@@ -547,8 +547,7 @@ pub fn recolor(doc: &mut PdfDoc, page_no: u32, obj: u32, rgb: [f64; 3]) -> Resul
     let ap_ref = d.get(b"AP").ok().and_then(|ap| ap.as_dict().ok()).and_then(|ap| ap.get(b"N").ok()).and_then(|n| n.as_reference().ok());
     if let Some(r) = ap_ref {
         if let Ok(Object::Stream(s)) = doc.get_object(r).cloned() {
-            if let Ok(content) = s.decompressed_content().and_then(|c| lopdf::content::Content::decode(&c)) {
-                let mut ops = content.operations;
+            if let Some(mut ops) = s.decompressed_content().ok().and_then(|c| crate::content::decode(&c).ok()) {
                 let mut changed = false;
                 for op in ops.iter_mut() {
                     if matches!(op.operator.as_str(), "RG" | "rg" | "SC" | "sc" | "SCN" | "scn") {
@@ -561,7 +560,7 @@ pub fn recolor(doc: &mut PdfDoc, page_no: u32, obj: u32, rgb: [f64; 3]) -> Resul
                     }
                 }
                 if changed {
-                    let mut ns = lopdf::Stream::new(s.dict.clone(), lopdf::content::Content { operations: ops }.encode()?);
+                    let mut ns = lopdf::Stream::new(s.dict.clone(), crate::content::encode(ops)?);
                     ns.dict.remove(b"Filter");
                     ns.dict.remove(b"DecodeParms");
                     let _ = ns.compress();

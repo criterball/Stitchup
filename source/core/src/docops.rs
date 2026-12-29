@@ -320,6 +320,7 @@ pub fn encrypted_copy(doc: &PdfDoc, user_password: &str, owner_password: &str) -
     let owner = if owner_password.is_empty() { user_password } else { owner_password };
     let mut copy = doc.clone();
     copy.trailer.remove(b"Encrypt");
+    copy.prune_objects();
     if !copy.trailer.has(b"ID") {
         let id = random_bytes::<16>()?.to_vec();
         copy.trailer.set("ID", vec![Object::String(id.clone(), StringFormat::Hexadecimal), Object::String(id, StringFormat::Hexadecimal)]);
@@ -341,7 +342,7 @@ pub fn encrypted_copy(doc: &PdfDoc, user_password: &str, owner_password: &str) -
     Ok(copy)
 }
 
-fn random_bytes<const N: usize>() -> Result<[u8; N], EngineError> {
+pub(crate) fn random_bytes<const N: usize>() -> Result<[u8; N], EngineError> {
     let mut b = [0u8; N];
     getrandom::fill(&mut b).map_err(|e| crate::err!(ErrorCode::IoError, "no randomness: {e}"))?;
     Ok(b)
@@ -532,6 +533,18 @@ pub fn incremental_update(original: &[u8], current: &PdfDoc) -> Result<Vec<u8>, 
     }
     let mut base = prev.clone();
     let _ = crate::ops::flatten_page_tree(&mut base);
+    // An incremental update keeps the old version inside the file: never after
+    // a redaction the file doesn't have yet (also on a page deleted since).
+    let marks = |d: &PdfDoc| -> Vec<Object> {
+        d.objects.values().filter_map(|o| o.as_dict().ok()?.get(crate::objects::REDACTION_MARK).ok()?.as_array().ok()).flatten().cloned().collect()
+    };
+    let known = marks(&base);
+    if marks(current).iter().any(|m| !known.contains(m)) {
+        return Err(crate::err!(ErrorCode::Unsupported, "redacted PDFs are saved in full"));
+    }
+    let mut current = current.clone();
+    current.prune_objects();
+    let current = &current;
     let mut inc = lopdf::IncrementalDocument::create_from(original.to_vec(), prev);
     let mut changed = 0;
     for (id, obj) in &current.objects {

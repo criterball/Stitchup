@@ -146,10 +146,10 @@ fn redaction_removes_text_and_images_under_the_box_without_shifting_the_rest() {
     annots::add(&mut d, 1, &AnnotSpec::Note { at: [80.0, 712.0], text: "secret note".into(), color: RED }).unwrap();
     let before = objects::list(&d, 1).unwrap();
     // Cover "SECRET" (first ~6 glyphs at 12pt Helvetica ≈ 48pt wide) and the image.
-    let rep = objects::redact(&mut d, 1, [70.0, 695.0, 120.0, 715.0]).unwrap();
+    let (rep, _) = objects::redact(&mut d, 1, [70.0, 695.0, 120.0, 715.0]).unwrap();
     assert!(rep.glyphs_removed >= 6, "{rep:?}");
     assert_eq!(rep.annotations_removed, 1);
-    let rep2 = objects::redact(&mut d, 1, [290.0, 490.0, 410.0, 590.0]).unwrap();
+    let (rep2, _) = objects::redact(&mut d, 1, [290.0, 490.0, 410.0, 590.0]).unwrap();
     assert_eq!(rep2.images_removed, 1);
     let text = reload(&mut d).extract_text(&[1]).unwrap();
     assert!(!text.contains("SECRET"), "{text}");

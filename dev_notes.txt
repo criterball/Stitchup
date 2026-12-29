@@ -1297,3 +1297,27 @@ project root on 2026-09-30 13:51 from outside this session — decide its fate.
   key private/android/local.p12 (git-ignored; keep a backup): updates install over each other from now on;
   the first test APK must be uninstalled once.
 - Not yet: real-device testing.
+
+2026-12-29 — REDACT FIX (in progress, not committed, not released; tests not finished)
+- Fault in 0.18.0 and earlier: redacted text and pictures stayed in the saved file.
+- core/src/objects/redact.rs (new): removes text, pictures (or blanks the covered pixels), drawings, notes
+  with pop-ups and replies, form fields, hidden texts; also inside grouped drawings. Refuses, changing
+  nothing, when something can't be removed safely (e.g. partly covered fax-type or JPEG 2000 scans).
+- ops::clean_bytes: every save, signature and recovery file drops unreferenced objects. A redacted document
+  is never saved as an incremental update (random mark per redaction); existing signatures end, the app says so.
+- core/src/content.rs (new): inline pictures (BI ... EI) were lost by ANY page edit; now kept byte for byte.
+- README: warning about 0.18.0 and earlier.
+- Tests: core/tests/redact.rs, src-tauri/tests/redact_saves.rs (new).
+- NEXT: run all core tests; run redact_saves + command_layer (never run yet); tsc; try Redact in the app;
+  GOALS F4 text; then 0.18.1.
+- Known limits: text inside fill patterns, bookmarks, attachments and document properties are not checked.
+
+2026-12-30 — REDACT FIX TESTED (Windows; not committed, not released)
+- 88 core tests, 12 app tests (redact_saves 3, command_layer 9) and tsc pass.
+- e2e in Edge on Windows, with a temporary adapted copy of e2e.mjs: 88/92, Redact passes. The other 4: OCR (2, not on
+  Windows), read-only folder made with chmod (no effect on Windows), Detect Fields (next line).
+- Open, older than the Redact fix: Detect Fields clicked while the document reloads after a save shows "Rendering
+  cancelled, page 1" (renderAdapter destroys the pdf that detectPage is still drawing).
+- Building the app with cargo 1.98 + MinGW needs a build/build/webview2-com-sys-*/out/x64/WebView2Loader.dll folder in
+  the target dir (tauri-build 2.6.3 does not know the new layout); test programs need a Common-Controls 6 manifest.
+- NEXT: commit + push (ask first), 0.18.1 on all platforms.

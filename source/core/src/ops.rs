@@ -662,6 +662,16 @@ pub fn rename_retry(from: &Path, to: &Path) -> std::io::Result<()> {
     }
 }
 
+/// The document as file bytes, without unreferenced objects: the session keeps
+/// old streams for undo, and redacted or deleted content must not reach a file.
+pub fn clean_bytes(doc: &PdfDoc) -> Result<Vec<u8>, EngineError> {
+    let mut copy = doc.clone();
+    copy.prune_objects();
+    let mut data = Vec::new();
+    copy.save_to(&mut data)?;
+    Ok(data)
+}
+
 /// Serialize through lopdf to the target dir as a temp file, fsync, then rename
 /// (same volume) and hash the published bytes. Callers must not pass a source path.
 pub fn commit_export(doc: &mut PdfDoc, target: &Path) -> Result<CommitResult, EngineError> {
@@ -672,8 +682,7 @@ pub fn commit_export(doc: &mut PdfDoc, target: &Path) -> Result<CommitResult, En
     std::fs::create_dir_all(dir)?;
     let tmp_path = tmp_path_for(target)?;
     {
-        let mut data = Vec::new();
-        doc.save_to(&mut data)?;
+        let data = clean_bytes(doc)?;
         let mut f = std::fs::File::create(&tmp_path)?;
         f.write_all(&data)?;
         f.sync_all()?;

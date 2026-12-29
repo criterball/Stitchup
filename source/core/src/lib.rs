@@ -6,6 +6,7 @@
 //! crate owns open/parse integrity, page-tree mutation, metadata, and ATOMIC
 //! save-as.
 
+pub(crate) mod content;
 pub mod error;
 pub mod hash;
 pub mod model;

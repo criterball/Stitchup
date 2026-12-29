@@ -1110,9 +1110,12 @@ export const store = {
         const parts = [];
         if (rep.glyphs_removed) parts.push(`${rep.glyphs_removed} characters`);
         if (rep.images_removed) parts.push(`${rep.images_removed} image${rep.images_removed > 1 ? "s" : ""}`);
+        if (rep.drawings_removed) parts.push(`${rep.drawings_removed} drawing${rep.drawings_removed > 1 ? "s" : ""}`);
         if (rep.annotations_removed) parts.push(`${rep.annotations_removed} annotation${rep.annotations_removed > 1 ? "s" : ""}`);
         msg = `Redacted: removed ${parts.length ? parts.join(", ") : "nothing under the box (area blacked out)"}`;
-        if (rep.images_covered) msg += ` · ${rep.images_covered} image(s) partly under the box were covered, not removed`;
+        if (rep.images_covered) msg += ` · blacked out the covered part of ${rep.images_covered} image${rep.images_covered > 1 ? "s" : ""}`;
+        if (rep.drawings_covered) msg += ` · ${rep.drawings_covered} drawing(s) partly under the box were covered, not removed`;
+        if (rep.signed) msg += " · saving will make this document's digital signatures invalid";
         notify(msg);
         return r;
       },

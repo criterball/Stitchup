@@ -102,6 +102,11 @@ pub(crate) struct FontInfo {
     widths: Vec<f64>,
     cid_widths: BTreeMap<u32, f64>,
     default_width: f64,
+    /// Lowest and highest point of the glyphs, for font size 1.
+    pub(crate) extent: (f64, f64),
+    /// False when glyph places can't be worked out (vertical writing, or a
+    /// character map that isn't read here).
+    pub(crate) measurable: bool,
     font_dict: Dictionary,
 }
 
@@ -261,7 +266,26 @@ pub(crate) fn font_info(doc: &PdfDoc, font: &Dictionary) -> FontInfo {
             default_width = 600.0;
         }
     }
+    let mut extent = (-0.22, 0.78);
+    if subtype == b"Type3" {
+        // Glyph space is the font's own (FontMatrix), not 1/1000.
+        let list = |k: &[u8]| -> Vec<f64> { font.get(k).ok().map(|o| resolve(doc, o)).and_then(|o| o.as_array().ok()).map(|a| a.iter().filter_map(|o| num(resolve(doc, o))).collect()).unwrap_or_default() };
+        let m = Some(list(b"FontMatrix")).filter(|m| m.len() == 6).unwrap_or(vec![0.001, 0.0, 0.0, 0.001, 0.0, 0.0]);
+        for w in widths.iter_mut() {
+            *w *= m[0].abs() * 1000.0;
+        }
+        let b = list(b"FontBBox");
+        // An empty FontBBox says nothing: allow for the widest glyph's width.
+        let em = widths.iter().copied().fold(0.0, f64::max) / 1000.0;
+        extent = match b.as_slice() {
+            [_, y0, _, y1] if y1 - y0 > 0.0 => ((y0 * m[3]).min(y1 * m[3]), (y0 * m[3]).max(y1 * m[3])),
+            _ => (-0.5 * em, 1.2 * em),
+        };
+    }
+    let measurable = !two_byte || font.get(b"Encoding").ok().map(|o| resolve(doc, o)).and_then(|o| o.as_name().ok()) == Some(b"Identity-H".as_slice());
     FontInfo {
+        extent,
+        measurable,
         two_byte,
         embedded,
         base_font,
@@ -931,20 +955,20 @@ fn edit_in_content(
     req: &EditRequest,
     new_text: &str,
 ) -> Result<Option<EditOutcome>, EngineError> {
-    let content = doc.get_and_decode_page_content(page_id)?;
+    let ops = crate::content::page_ops(doc, page_id)?;
     let fonts: BTreeMap<Vec<u8>, FontInfo> = doc
         .get_page_fonts(page_id)?
         .into_iter()
         .map(|(k, d)| (k, font_info(doc, d)))
         .collect();
-    let Some(ce) = edit_ops(doc, content.operations, &fonts, ID, req, new_text)? else { return Ok(None) };
+    let Some(ce) = edit_ops(doc, ops, &fonts, ID, req, new_text)? else { return Ok(None) };
     let page = doc.get_object(page_id)?.as_dict()?.clone();
     let mut new_page = page.clone();
     for (name, font) in ce.fonts {
         let cur = new_page.clone();
         new_page.set("Resources", Object::Dictionary(add_font_resource(doc, &cur, &name, font)));
     }
-    let data = Content { operations: ce.ops }.encode()?;
+    let data = crate::content::encode(ce.ops)?;
     let mut stream = Stream::new(dictionary! {}, data);
     let _ = stream.compress();
     let sid = doc.add_object(stream);
