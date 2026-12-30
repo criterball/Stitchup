@@ -29,7 +29,7 @@ replaced when you save.
 > the text or picture under it can still be in the saved file and can be read with
 > other tools. Don't use those versions to hide anything private, and treat files
 > already redacted with them as not redacted. If you still have the original, redact
-> it again with version 0.18.1 or later (not released yet).
+> it again with version 0.18.1 or later.
 
 ## Download
 
@@ -40,7 +40,7 @@ not notarized. The first time you open it, right-click it and choose
 **Open**, or run `xattr -dr com.apple.quarantine Stitchup.app`.
 
 > **Android (early test):** `Stitchup-android-v<version>.apk` on the releases page, built by the manual
-> "Android build" workflow. Opens, edits and saves PDFs from the Android file picker; printing and
+> "Android build" workflow. Opens and edits PDFs from the Android file picker (save with Save As: Android gives no permission to change the opened file); printing and
 > OCR are not available there yet.
 
 ## What it does

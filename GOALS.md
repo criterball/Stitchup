@@ -11,7 +11,7 @@ Updated 2026-11-17 (v0.15.0). Status key: ✅ done · 🔨 in progress · ⬜ to
 | A2 | Menu bar File · Export · Edit · Pages · Annotate · View · Tabs · Help (native macOS menu, same items/shortcuts) | ✅ |
 | A3 | The 9 Windows colour schemes (Light Grey default … Pastel 3), remembered | ✅ |
 | A4 | Windows status bar (file name + `*` when unsaved, page x of y, selection count, zoom); red Save when dirty | ✅ |
-| A5 | Drag & drop a PDF onto the window to open; open from Finder / command line — built; drag-drop needs a check on your Mac (not testable headless) | 🔨 |
+| A5 | Drag & drop a PDF onto the window to open; open from Finder / command line (drag & drop checked on macOS 26 in 0.18.1) | ✅ |
 | A6 | Multi-document tabs (⌘T, ⌘W, ⌃Tab / ⌃⇧Tab), each with its own page, zoom and undo; opening an open file switches to its tab; closing an unsaved tab asks | ✅ |
 
 ## A2. Ribbon & menus tidy-up (v0.11.0)
@@ -62,7 +62,7 @@ Duplicates removed, Nitro / macOS layout: Print Preview and Print to PDF folded 
 | F1 | Open password-protected PDFs | ✅ |
 | F2 | Encrypt (AES-256 — stronger than the Windows RC4) | ✅ |
 | F3 | Watermark | ✅ |
-| F4 | True redaction (content removed, not covered) — text, pictures (or the covered part of them), drawings, notes and form fields under the box removed from the saved file, also inside grouped drawings; refuses when something can't be removed safely. **Not safe in 0.18.0 and earlier** (content stayed in the file); fixed for 0.18.1, tested, not released yet. Not checked: bookmarks, attachments, document properties, text inside fill patterns | 🔨 |
+| F4 | True redaction (content removed, not covered) — text, pictures (or the covered part of them), drawings, notes and form fields under the box removed from the saved file, also inside grouped drawings; refuses when something can't be removed safely. **Not safe in 0.18.0 and earlier** (content stayed in the file); fixed in 0.18.1. Not checked: bookmarks, attachments, document properties, text inside fill patterns | ✅ |
 | F5 | Fill AcroForms — text, multi-line, checkbox, radio, drop-down; appearances regenerated (shows in Preview/Acrobat); undoable | ✅ |
 | F6 | Digital signature — self-signed RSA-2048 / SHA-256 PKCS#7, visible box (any script: installed fonts with per-character fallback, long lines narrowed to fit); verified with OpenSSL. Signing or saving (⌘S) an already-signed PDF — edited or not — appends an incremental update, so every earlier signature stays valid (three signatures verified with OpenSSL) | ✅ |
 | F7 | QuickSign (Nitro-style handwritten signature): from JPG / GIF / PNG or drawn with mouse / trackpad / pen (smoothed, speed-sensitive width, black or blue ink), trimmed, white made transparent; optionally kept, optionally password-locked (AES-256-GCM, PBKDF2 600 000 rounds, file 0600); unlock on use; manage / delete (locked ones need the password) | ✅ |

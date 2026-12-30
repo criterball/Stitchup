@@ -1326,3 +1326,14 @@ project root on 2026-09-30 13:51 from outside this session — decide its fate.
 - Detect Fields waits for the current version of the document to be bound (store.detectFields); the fault above is gone.
 - e2e on Windows 89/92: the other 3 are OCR (2) and the chmod folder.
 - NEXT: builds for all platforms, macOS build on a Mac, release; then delete the old macOS zips.
+
+2026-12-30 — v0.18.1 RELEASED: TESTS ON ALL SYSTEMS
+- macOS 26 (VM, Intel): 88 core, 12 app, e2e 89/91; the built app opens a PDF, drag & drop from Finder works, quits cleanly.
+  The Apple processor half is built but was not run.
+- Linux Mint 22.3 (VM): 12 app, e2e 86/91 (OCR, sips, Arial, local sample); .deb and AppImage install, open a PDF, close.
+- Windows 10 (VM): portable, MSI, setup. Without WebView2 the setup installs WebView2, then stops with code 2; the second run works.
+- Android 16 (emulator, tablet): update over 0.18.0, status bar fix OK, redact by touch, the text is gone from the Save As file.
+- e2e: Highlight / Underline / Strike waits for the annotation; Recent files no longer needs a local sample.
+- OPEN: Android Save fails (dialog plugin uses ACTION_GET_CONTENT = read only; needs ACTION_OPEN_DOCUMENT) and shows a wrong file
+  name; Linux VM without 3D: window blank for 8 s and more, WEBKIT_DISABLE_DMABUF_RENDERER=1 helps; setup without WebView2.
+- NEXT 0.19.0: signature vault (one encrypted file, one password), looks (current / Office 2010 style / classic toolbar / modern).

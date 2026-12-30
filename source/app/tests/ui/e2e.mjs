@@ -812,9 +812,13 @@ await check("Annotate ▸ Highlight / Underline / Strike snap to the dragged tex
     await rb(id).click();
     const b = await runBox(2, text);
     await dragMouse(b.x + 2, b.y + b.height / 2, b.x + b.width * 0.6, b.y + b.height / 2);
-    await waitStatus(/Added/);
+    // The status bar may still say "Added" from the step before: wait for the annotation.
+    let list = await annotsOn(2);
+    for (let i = 0; i < 50 && !list.some((a) => a.subtype === sub); i++) {
+      await page.waitForTimeout(100);
+      list = await annotsOn(2);
+    }
     await page.keyboard.press("Escape");
-    const list = await annotsOn(2);
     assert(list.some((a) => a.subtype === sub), `${sub} missing: ${list.map((a) => a.subtype)}`);
   }
 });
@@ -2095,8 +2099,8 @@ await check("Recent files: listed on the start screen and in File ▸ Open Recen
   // A new empty tab shows the start screen with the list.
   await page.keyboard.press("Meta+t");
   await page.locator(".recent-list").waitFor();
-  await page.locator(".recent-item", { hasText: "real.pdf" }).first().click();
-  await waitStatus(/real\.pdf/);
+  await page.locator(".recent-item", { hasText: "numbered.pdf" }).first().click();
+  await waitStatus(/numbered\.pdf/);
   await page.locator(".doc-tab", { hasText: "main.pdf" }).click();
   await waitStatus(/main\.pdf/);
   openPath = MAIN;
