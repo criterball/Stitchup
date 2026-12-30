@@ -868,7 +868,7 @@ export function Viewer() {
             {app.recent.slice(0, 8).map((p) => (
               <button key={p} className="recent-item" title={p} onClick={() => void store.open(p)}>
                 {baseName(p)}
-                <span className="muted"> — {p.startsWith("content://") ? "" : (p.split(/[\\/]/).slice(-2, -1)[0] ?? "")}</span>
+                {!p.startsWith("content://") && <span className="muted"> — {p.split(/[\\/]/).slice(-2, -1)[0] ?? ""}</span>}
               </button>
             ))}
           </div>

@@ -1307,6 +1307,8 @@ kbd {
   height: 30px;
   padding: 0 8px;
   overflow-x: auto;
+  /* The active tab reaches 1px lower: no scroll arrows for that. */
+  overflow-y: hidden;
   background: var(--bg-toolbar);
   border-bottom: 1px solid var(--card-border);
 }
