@@ -25,6 +25,7 @@ pub mod ocr;
 pub mod fonts;
 pub mod images;
 pub mod quicksign;
+pub mod vault;
 
 pub use error::{EngineError, ErrorCode};
 pub use model::{

@@ -236,6 +236,35 @@ export const cmdQuickSignSave = (name: string, png_b64: string, password?: strin
 export const cmdQuickSignLoad = (id: string, password?: string) => cmd<string>("quicksign_load", { id, password });
 export const cmdQuickSignDelete = (id: string, password?: string) => cmd<void>("quicksign_delete", { id, password });
 
+// ---- Signature vault (one encrypted file, one password)
+export interface VaultEntry {
+  id: string;
+  name: string;
+  created: number;
+  /** PNG (base64). */
+  preview: string;
+}
+export interface VaultStatus {
+  exists: boolean;
+  unlocked: boolean;
+  path: string;
+  /** Only while the vault is open. */
+  signatures: VaultEntry[];
+}
+export const cmdVaultStatus = () => cmd<VaultStatus>("vault_status");
+export const cmdVaultCreate = (password: string) => cmd<void>("vault_create", { password });
+export const cmdVaultUnlock = (password: string) => cmd<boolean>("vault_unlock", { password });
+export const cmdVaultLock = () => cmd<void>("vault_lock");
+export const cmdVaultAdd = (name: string, png_b64: string) => cmd<string>("vault_add", { name, png_b64 });
+export const cmdVaultLoad = (id: string) => cmd<string>("vault_load", { id });
+export const cmdVaultRename = (id: string, name: string) => cmd<void>("vault_rename", { id, name });
+export const cmdVaultDelete = (id: string) => cmd<void>("vault_delete", { id });
+export const cmdVaultChangePassword = (old: string, next: string) => cmd<void>("vault_change_password", { old, new: next });
+export const cmdVaultBackup = (target: string) => cmd<void>("vault_backup", { target });
+export const cmdVaultRestore = (source: string, password: string) => cmd<number>("vault_restore", { source, password });
+export const cmdVaultSetAside = () => cmd<string>("vault_set_aside");
+export const cmdVaultMoveIn = (id: string, password?: string) => cmd<void>("vault_move_in", { id, password });
+
 // ---- platform
 export interface PlatformInfo {
   os: string;

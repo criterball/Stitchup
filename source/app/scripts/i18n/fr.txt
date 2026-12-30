@@ -773,3 +773,73 @@
 772|invisible (pas de cadre sur la page)
 773|{0} signature — détails dans Sécurité ▸ Signatures‖{0} signatures — détails dans Sécurité ▸ Signatures
 774|⚠ Une signature de ce document ne correspond pas — détails dans Sécurité ▸ Signatures
+775|Une signature placée sur une page peut être copiée par toute personne qui reçoit ce PDF. Le coffre protège celles gardées ici.
+776|Ajouter depuis la sauvegarde
+777|Sauvegarder…
+778|Sauvegarde du coffre enregistrée. Elle s’ouvre avec le même mot de passe.
+779|Changer le mot de passe
+780|Changer le mot de passe…
+781|Choisissez un seul mot de passe pour tout le coffre. Personne ne peut récupérer un mot de passe oublié : conservez-le en lieu sûr.
+782|Créer le coffre
+783|Créer un coffre…
+784|Mot de passe actuel
+785|Saisissez le mot de passe de votre coffre à signatures
+786|Saisissez le mot de passe avec lequel cette sauvegarde a été faite.
+787|Mot de passe oublié
+788|Mot de passe oublié…
+789|Dans le coffre à signatures : chiffrée, un seul mot de passe pour toutes (recommandé)
+790|Gardez toutes vos signatures dans un seul fichier chiffré avec un seul mot de passe. Sans le mot de passe, même leurs noms sont illisibles.
+791|Verrouiller maintenant
+792|Verrouiller le coffre à signatures
+793|Déplacer
+794|Déplacer dans le coffre
+795|Nouveau mot de passe
+796|Un instant…
+797|Hors du coffre
+798|Mot de passe de la sauvegarde
+799|Renommer
+800|Renommer…
+801|Restaurer
+802|Restaurer une sauvegarde…
+803|Signature renommée en « {0} »
+804|Coffre à signatures
+805|Coffre à signatures verrouillé
+806|Coffre à signatures restauré, signatures contenues : {0}
+807|Signature « {0} » déplacée dans le coffre
+808|Signature « {0} » enregistrée dans le coffre à signatures
+809|Signatures ajoutées depuis la sauvegarde : {0}
+810|L’ancien coffre est maintenant : {0}
+811|Le fichier du coffre était endommagé. La copie précédente a été remise ; la dernière modification peut manquer.
+812|Le coffre a un nouveau mot de passe. Les sauvegardes antérieures gardent l’ancien.
+813|Le coffre est vide.
+814|Le coffre est verrouillé. Saisissez son mot de passe pour voir et placer vos signatures.
+815|Le coffre est ouvert : la signature y est ajoutée.
+816|Le coffre se verrouille après 5 minutes sans utilisation et à la fermeture de Stitchup.
+817|Cela crée votre coffre à signatures. Personne ne peut récupérer un mot de passe oublié : conservez-le en lieu sûr.
+818|Utilisez un mot de passe d’au moins 8 caractères
+819|Fichier du coffre :
+820|Mot de passe du coffre
+821|Sans mot de passe
+822|Sans le mot de passe, personne ne peut ouvrir ce coffre, pas même Stitchup. Le coffre peut être mis de côté sous un autre nom pour que vous puissiez en créer un nouveau. Si vous retrouvez le mot de passe plus tard, l’ancien fichier pourra encore être restauré. Le mettre de côté maintenant ?
+823|🔒 Déverrouiller le coffre à signatures…
+824|Ruban 2010
+825|Barre d’outils classique
+826|Commentaires
+827|Dessin
+828|Échange
+829|Champs
+830|Ajuster
+831|Aller à
+832|Insertion
+833|Mise en page
+834|Apparence
+835|Marquage
+836|Moderne
+837|Sortie
+838|Affichage
+839|Protéger
+840|Comme le système (clair ou sombre)
+841|Argent
+842|Bleu ciel
+843|Standard
+844|Blanc

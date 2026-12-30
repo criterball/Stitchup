@@ -1337,3 +1337,16 @@ project root on 2026-09-30 13:51 from outside this session — decide its fate.
 - OPEN: Android Save fails (dialog plugin uses ACTION_GET_CONTENT = read only; needs ACTION_OPEN_DOCUMENT) and shows a wrong file
   name; Linux VM without 3D: window blank for 8 s and more, WEBKIT_DISABLE_DMABUF_RENDERER=1 helps; setup without WebView2.
 - NEXT 0.19.0: signature vault (one encrypted file, one password), looks (current / Office 2010 style / classic toolbar / modern).
+
+2026-12-30 — v0.19.0: SIGNATURE VAULT, LOOKS, THREE FIXES
+- core/src/vault.rs: binary header (magic, version, rounds, salt, nonce) = AAD, then AES-256-GCM of padded JSON (steps of 64 KB).
+  Every change: lock file, read again, new nonce, written beside, read back, previous one to .bak, rename. Delete and a new
+  password also overwrite the .bak. unlock() puts .bak back when the vault is damaged and keeps the damaged file.
+- commands.rs vault_*: only the key is kept, wiped after 5 minutes without use (vault_status does not count as use).
+  Place: app data/Vault, or StitchupData beside the program when that folder exists (portable zip).
+- Looks: <html data-look>, themes/looks.ts + looks.css. Standard has no attribute and no rule of its own.
+- Android: MainActivity turns GET_CONTENT into OPEN_DOCUMENT (writable, permission kept) and gives the file's real name.
+- Windows setup: packaging/windows/installer.nsi = Tauri's template (cli 2.11.4) + registry check when WebView2's installer
+  returns an error. Compare with Tauri's template again when the cli is updated.
+- Linux: main.rs switches WebKit's DMABUF renderer off in virtual machines and without /dev/dri/renderD*.
+- e2e: E2E_ONLY="part of a name" runs only those checks.

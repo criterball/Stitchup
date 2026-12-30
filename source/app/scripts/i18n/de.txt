@@ -773,3 +773,73 @@
 772|unsichtbar (kein Feld auf der Seite)
 773|{0} Signatur — Details unter Sicherheit ▸ Signaturen‖{0} Signaturen — Details unter Sicherheit ▸ Signaturen
 774|⚠ Eine Signatur in diesem Dokument stimmt nicht — Details unter Sicherheit ▸ Signaturen
+775|Eine auf der Seite platzierte Signatur kann jeder kopieren, der dieses PDF erhält. Der Tresor schützt die hier aufbewahrten.
+776|Aus Sicherung hinzufügen
+777|Sichern…
+778|Sicherung des Tresors gespeichert. Sie öffnet sich mit demselben Passwort.
+779|Passwort ändern
+780|Passwort ändern…
+781|Wählen Sie ein Passwort für den ganzen Tresor. Ein vergessenes Passwort kann niemand wiederherstellen; bewahren Sie es sicher auf.
+782|Tresor erstellen
+783|Tresor erstellen…
+784|Aktuelles Passwort
+785|Geben Sie das Passwort Ihres Signaturtresors ein
+786|Geben Sie das Passwort ein, mit dem diese Sicherung erstellt wurde.
+787|Passwort vergessen
+788|Passwort vergessen…
+789|Im Signaturtresor: verschlüsselt, ein Passwort für alle (empfohlen)
+790|Bewahren Sie alle Signaturen in einer verschlüsselten Datei mit einem Passwort auf. Ohne das Passwort sind nicht einmal ihre Namen lesbar.
+791|Jetzt sperren
+792|Signaturtresor sperren
+793|Verschieben
+794|In den Tresor verschieben
+795|Neues Passwort
+796|Einen Moment…
+797|Außerhalb des Tresors
+798|Passwort der Sicherung
+799|Umbenennen
+800|Umbenennen…
+801|Wiederherstellen
+802|Sicherung wiederherstellen…
+803|Signatur umbenannt in „{0}“
+804|Signaturtresor
+805|Signaturtresor gesperrt
+806|Signaturtresor wiederhergestellt, enthaltene Signaturen: {0}
+807|Signatur „{0}“ in den Tresor verschoben
+808|Signatur „{0}“ im Signaturtresor gespeichert
+809|Aus der Sicherung hinzugefügte Signaturen: {0}
+810|Der alte Tresor heißt jetzt: {0}
+811|Die Tresordatei war beschädigt. Die vorherige Kopie wurde zurückgeholt; die letzte Änderung kann fehlen.
+812|Der Tresor hat ein neues Passwort. Frühere Sicherungen behalten das alte.
+813|Der Tresor ist leer.
+814|Der Tresor ist gesperrt. Geben Sie das Passwort ein, um Ihre Signaturen zu sehen und zu platzieren.
+815|Der Tresor ist offen: Die Signatur wird hinzugefügt.
+816|Der Tresor sperrt sich nach 5 Minuten ohne Nutzung und beim Schließen von Stitchup.
+817|Damit wird Ihr Signaturtresor erstellt. Ein vergessenes Passwort kann niemand wiederherstellen; bewahren Sie es sicher auf.
+818|Verwenden Sie ein Passwort mit mindestens 8 Zeichen
+819|Tresordatei:
+820|Tresorpasswort
+821|Ohne Passwort
+822|Ohne das Passwort kann niemand diesen Tresor öffnen, auch Stitchup nicht. Der Tresor kann unter einem anderen Namen beiseitegelegt werden, damit Sie einen neuen erstellen können. Fällt Ihnen das Passwort später ein, lässt sich die alte Datei weiterhin wiederherstellen. Jetzt beiseitelegen?
+823|🔒 Signaturtresor entsperren…
+824|Menüband 2010
+825|Klassische Symbolleiste
+826|Kommentare
+827|Zeichnen
+828|Austausch
+829|Felder
+830|Anpassen
+831|Gehe zu
+832|Einfügen
+833|Layout
+834|Aussehen
+835|Markieren
+836|Modern
+837|Ausgabe
+838|Seitenansicht
+839|Schützen
+840|Wie das System (hell oder dunkel)
+841|Silber
+842|Himmelblau
+843|Standard
+844|Weiß

@@ -4,9 +4,10 @@
 //! button comes from the command registry (src/commands.ts).
 
 import { useEffect, useState } from "react";
-import { useAppState, store, RIBBON_TABS } from "../../store";
-import { COMMANDS, runCommand, type Command } from "../../commands";
+import { useAppState, store, docName, RIBBON_TABS } from "../../store";
+import { byId, COMMANDS, runCommand, type Command } from "../../commands";
 import { Icon } from "./icons";
+import { GROUP_STARTS, QUICK, useLook } from "../../themes/looks";
 import { ColorPalette } from "../common/ColorPalette";
 
 import { tr } from "../../i18n";
@@ -179,24 +180,81 @@ function SearchBox() {
   );
 }
 
+/** Small buttons that stay whatever tab is chosen (not in the Standard look). */
+function QuickBar({ ids }: { ids: string[] }) {
+  const app = useAppState();
+  return (
+    <div className="quick-bar" role="toolbar" aria-label="Quick bar">
+      {ids.map((id, i) => {
+        const cmd = byId.get(id);
+        if (!cmd) return <span key={i} className="quick-sep" role="separator" />;
+        const active = cmd.active?.(app) ?? false;
+        return (
+          <button
+            key={id}
+            type="button"
+            className={`quick-btn${active ? " active" : ""}${id === "save" && store.isDirty() ? " dirty" : ""}`}
+            data-quick={id}
+            aria-label={tr(cmd.label)}
+            aria-pressed={cmd.active ? active : undefined}
+            title={osTip(tr(cmd.tip))}
+            disabled={app.busy || (cmd.enabled ? !cmd.enabled(app) : false)}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => void runCommand(id)}>
+            <Icon name={cmd.icon} size={16} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The 2010 look: the tab's buttons in named groups. */
+function NamedGroups({ buttons }: { buttons: Command[] }) {
+  const groups: { name: string; items: Command[] }[] = [];
+  for (const c of buttons) {
+    if (GROUP_STARTS[c.id] || !groups.length) groups.push({ name: GROUP_STARTS[c.id] ?? "", items: [] });
+    groups[groups.length - 1].items.push(c);
+  }
+  return groups.map((g) => (
+    <div key={g.items[0].id} className="rb-group" role="group" aria-label={tr(g.name)}>
+      <div className="rb-group-items">
+        {g.items.map((c) => (
+          <RibbonButton key={c.id} cmd={c} />
+        ))}
+      </div>
+      <div className="rb-group-name">{tr(g.name)}</div>
+    </div>
+  ));
+}
+
 export function Ribbon() {
+  const look = useLook();
   const app = useAppState();
   const tab = app.ribbonTab;
   const buttons = COMMANDS.filter((c) => c.tab === tab);
   return (
     <header className="ribbon" aria-label="ribbon toolbar">
       <div className="ribbon-strip" />
+      {(look === "2010" || look === "toolbar") && (
+        <div className="quick-row">
+          <QuickBar ids={QUICK[look]!} />
+          <span className="quick-title">{app.doc ? docName(app.doc) : tr("Stitchup PDF Editor")}</span>
+          {look === "toolbar" && <SearchBox />}
+        </div>
+      )}
       <div className="ribbon-tabs" role="tablist" aria-label="Ribbon tabs">
         {RIBBON_TABS.map((t) => (
           <button key={t} type="button" role="tab" aria-selected={t === tab} className={`ribbon-tab${t === tab ? " active" : ""}`} onClick={() => store.setRibbonTab(t)}>
             {tr(t)}
           </button>
         ))}
-        <SearchBox />
+        {look === "modern" && <QuickBar ids={QUICK.modern!} />}
+        {look !== "toolbar" && <SearchBox />}
       </div>
       <div className="ribbon-body" role="tabpanel" aria-label={tab}>
         <div className="ribbon-card">
-          {buttons.map((c, i) => (
+          {look === "2010" ? <NamedGroups buttons={buttons} /> : buttons.map((c, i) => (
             <span key={c.id} className="rb-item">
               {i > 0 && buttons[i - 1].group !== c.group && <span className="rb-sep" role="separator" />}
               <RibbonButton cmd={c} />

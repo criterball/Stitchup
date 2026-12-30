@@ -111,6 +111,19 @@ fn dispatch(st: &Mutex<SessionState>, cmd: &str, a: &Value) -> Result<Value, Val
         "quicksign_save" => go!(quicksign_save(arg(a, "name").map_err(bad)?, arg(a, "png_b64").map_err(bad)?, arg(a, "password").unwrap_or(None))),
         "quicksign_load" => go!(quicksign_load(arg(a, "id").map_err(bad)?, arg(a, "password").unwrap_or(None))),
         "quicksign_delete" => go!(quicksign_delete(arg(a, "id").map_err(bad)?, arg(a, "password").unwrap_or(None))),
+        "vault_status" => go!(Ok::<_, stitchup_core::EngineError>(vault_status())),
+        "vault_create" => go!(vault_create(arg(a, "password").map_err(bad)?)),
+        "vault_unlock" => go!(vault_unlock(arg(a, "password").map_err(bad)?)),
+        "vault_lock" => go!(Ok::<_, stitchup_core::EngineError>(vault_lock())),
+        "vault_add" => go!(vault_add(arg(a, "name").map_err(bad)?, arg(a, "png_b64").map_err(bad)?)),
+        "vault_load" => go!(vault_load(arg(a, "id").map_err(bad)?)),
+        "vault_rename" => go!(vault_rename(arg(a, "id").map_err(bad)?, arg(a, "name").map_err(bad)?)),
+        "vault_delete" => go!(vault_delete(arg(a, "id").map_err(bad)?)),
+        "vault_change_password" => go!(vault_change_password(arg(a, "old").map_err(bad)?, arg(a, "new").map_err(bad)?)),
+        "vault_backup" => go!(vault_backup(arg(a, "target").map_err(bad)?)),
+        "vault_restore" => go!(vault_restore(arg(a, "source").map_err(bad)?, arg(a, "password").map_err(bad)?)),
+        "vault_set_aside" => go!(vault_set_aside()),
+        "vault_move_in" => go!(vault_move_in(arg(a, "id").map_err(bad)?, arg(a, "password").unwrap_or(None))),
         "recolor_annotations" => go!(recolor_annotations_inner(st, arg(a, "page").map_err(bad)?, arg(a, "objs").map_err(bad)?, arg(a, "color").map_err(bad)?)),
         "about_sound_set" => go!(about_sound_set(arg(a, "path").map_err(bad)?)),
         "about_sound_get" => go!(Ok::<_, stitchup_core::EngineError>(about_sound_get())),
@@ -207,6 +220,9 @@ fn main() {
     });
     if let Ok(dir) = std::env::var("STITCHUP_SIGNATURE_DIR") {
         *SIGNATURE_DIR.lock().unwrap() = Some(PathBuf::from(dir));
+    }
+    if let Some(s) = std::env::var("STITCHUP_VAULT_IDLE").ok().and_then(|s| s.parse().ok()) {
+        VAULT_IDLE_SECS.store(s, std::sync::atomic::Ordering::Relaxed);
     }
     if let Ok(dir) = std::env::var("STITCHUP_RECOVERY_DIR") {
         *RECOVERY_DIR.lock().unwrap() = Some(PathBuf::from(dir));

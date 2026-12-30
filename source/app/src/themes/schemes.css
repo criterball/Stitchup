@@ -408,3 +408,183 @@
   --tree-fg: #1d1d1f;
   color-scheme: light;
 }
+
+/* Silver (own scheme, not from the Windows build) */
+:root[data-theme="silver"] {
+  --bg: #e4e7eb;
+  --bg-toolbar: #e4e7eb;
+  --bg-viewer: #c3c9d1;
+  --bg-pages: #eceef1;
+  --bg-page: #ffffff;
+  --bg-thumb: #fbfcfd;
+  --bg-thumb-selected: #d3dfee;
+  --bg-input: #fbfcfd;
+  --bg-button: #fbfcfd;
+  --bg-modal: #fbfcfd;
+  --bg-commit: #e4e7eb;
+  --bg-error: #fdeded;
+  --fg: #23282e;
+  --fg-muted: #55606c;
+  --fg-on-error: #7a1f1f;
+  --border: #b7bec7;
+  --border-button: #b7bec7;
+  --border-input: #b7bec7;
+  --border-thumb: #b7bec7;
+  --border-error: #e0b0b0;
+  --accent: #2f6fb5;
+  --accent-deep: #1f4e85;
+  --on-accent: #ffffff;
+  --focus: #2f6fb5;
+  --ok: #1d7a3c;
+  --err: #b3261e;
+  --warn: #9a5d00;
+  --backdrop: rgba(30,32,28,0.45);
+  --shadow: rgba(20,24,16,0.25);
+  --card: #fbfcfd;
+  --card-border: #b7bec7;
+  --btn-hover: #e6edf6;
+  --btn-down: #cfdeef;
+  --status-bg: #4b545f;
+  --status-fg: #f4f6f8;
+  --page-frame: #8d949d;
+  --split: #b7bec7;
+  --empty-hint: #55606c;
+  --tree-bg: #fbfcfd;
+  --tree-fg: #23282e;
+  color-scheme: light;
+}
+
+/* Sky Blue (own scheme, not from the Windows build) */
+:root[data-theme="sky"] {
+  --bg: #cfdff2;
+  --bg-toolbar: #cfdff2;
+  --bg-viewer: #a9c1de;
+  --bg-pages: #dfeaf7;
+  --bg-page: #ffffff;
+  --bg-thumb: #f7fafe;
+  --bg-thumb-selected: #bfd8f5;
+  --bg-input: #f7fafe;
+  --bg-button: #f7fafe;
+  --bg-modal: #f7fafe;
+  --bg-commit: #cfdff2;
+  --bg-error: #fdeded;
+  --fg: #15304f;
+  --fg-muted: #44617f;
+  --fg-on-error: #7a1f1f;
+  --border: #9db9da;
+  --border-button: #9db9da;
+  --border-input: #9db9da;
+  --border-thumb: #9db9da;
+  --border-error: #e0b0b0;
+  --accent: #2a6cc0;
+  --accent-deep: #174a8c;
+  --on-accent: #ffffff;
+  --focus: #2a6cc0;
+  --ok: #1d7a3c;
+  --err: #b3261e;
+  --warn: #9a5d00;
+  --backdrop: rgba(30,32,28,0.45);
+  --shadow: rgba(20,24,16,0.25);
+  --card: #f7fafe;
+  --card-border: #9db9da;
+  --btn-hover: #dcebfb;
+  --btn-down: #bfd8f5;
+  --status-bg: #2c5587;
+  --status-fg: #eef5fd;
+  --page-frame: #8d949d;
+  --split: #9db9da;
+  --empty-hint: #44617f;
+  --tree-bg: #f7fafe;
+  --tree-fg: #15304f;
+  color-scheme: light;
+}
+
+/* White (own scheme, not from the Windows build) */
+:root[data-theme="white"] {
+  --bg: #f6f7f9;
+  --bg-toolbar: #f6f7f9;
+  --bg-viewer: #e9ebef;
+  --bg-pages: #fafbfc;
+  --bg-page: #ffffff;
+  --bg-thumb: #ffffff;
+  --bg-thumb-selected: #dfe9fd;
+  --bg-input: #ffffff;
+  --bg-button: #ffffff;
+  --bg-modal: #ffffff;
+  --bg-commit: #f6f7f9;
+  --bg-error: #fdeded;
+  --fg: #1c1e21;
+  --fg-muted: #5b616a;
+  --fg-on-error: #7a1f1f;
+  --border: #e3e5ea;
+  --border-button: #e3e5ea;
+  --border-input: #e3e5ea;
+  --border-thumb: #e3e5ea;
+  --border-error: #e0b0b0;
+  --accent: #2563eb;
+  --accent-deep: #1a46b0;
+  --on-accent: #ffffff;
+  --focus: #2563eb;
+  --ok: #1d7a3c;
+  --err: #b3261e;
+  --warn: #9a5d00;
+  --backdrop: rgba(30,32,28,0.45);
+  --shadow: rgba(20,24,16,0.25);
+  --card: #ffffff;
+  --card-border: #e3e5ea;
+  --btn-hover: #eef3fe;
+  --btn-down: #dbe6fd;
+  --status-bg: #ffffff;
+  --status-fg: #33383f;
+  --page-frame: #8d949d;
+  --split: #e3e5ea;
+  --empty-hint: #5b616a;
+  --tree-bg: #ffffff;
+  --tree-fg: #1c1e21;
+  color-scheme: light;
+}
+
+/* Black (own scheme, not from the Windows build) */
+:root[data-theme="black"] {
+  --bg: #1b1c1f;
+  --bg-toolbar: #1b1c1f;
+  --bg-viewer: #121315;
+  --bg-pages: #202226;
+  --bg-page: #ffffff;
+  --bg-thumb: #26282c;
+  --bg-thumb-selected: #34435c;
+  --bg-input: #26282c;
+  --bg-button: #26282c;
+  --bg-modal: #26282c;
+  --bg-commit: #1b1c1f;
+  --bg-error: #3d2224;
+  --fg: #e9eaed;
+  --fg-muted: #a5aab3;
+  --fg-on-error: #ffc9c9;
+  --border: #3a3d44;
+  --border-button: #3a3d44;
+  --border-input: #3a3d44;
+  --border-thumb: #3a3d44;
+  --border-error: #6e3a3d;
+  --accent: #6ea8ff;
+  --accent-deep: #3b6fc4;
+  --on-accent: #0c1420;
+  --focus: #6ea8ff;
+  --ok: #7bd88f;
+  --err: #ff8a80;
+  --warn: #ffc266;
+  --backdrop: rgba(0,0,0,0.6);
+  --shadow: rgba(0,0,0,0.5);
+  --card: #26282c;
+  --card-border: #3a3d44;
+  --btn-hover: #33363c;
+  --btn-down: #34435c;
+  --status-bg: #0f1012;
+  --status-fg: #e9eaed;
+  --page-frame: #4a4e57;
+  --split: #3a3d44;
+  --empty-hint: #a5aab3;
+  --tree-bg: #26282c;
+  --tree-fg: #e9eaed;
+  color-scheme: dark;
+}

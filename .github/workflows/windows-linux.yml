@@ -61,9 +61,13 @@ jobs:
           Runtime, which Windows 10 and 11 already include. Windows SmartScreen may
           warn the first time (the app is not code-signed): More info > Run anyway.
 
-          Settings, saved signatures and recent files are kept in your Windows user
-          profile (%APPDATA% / %LOCALAPPDATA%), like any app. OCR is macOS-only.
+          The signature vault (one encrypted file) is kept beside the program, in the
+          StitchupData folder: move the whole folder and it comes along. Settings,
+          recent files and signatures outside the vault are kept in your Windows
+          user profile (%APPDATA% / %LOCALAPPDATA%). OCR is macOS-only.
           "@ | Set-Content "$dir/README.txt"
+          New-Item -ItemType Directory -Force "$dir/StitchupData" | Out-Null
+          "Stitchup keeps your signature vault here (Signatures.vault). Keep this folder beside Stitchup.exe." | Set-Content "$dir/StitchupData/README.txt"
           Compress-Archive -Path $dir -DestinationPath "source/app/src-tauri/target/release/bundle/Stitchup-windows-portable-x64-v$v.zip" -Force
 
       - uses: actions/upload-artifact@v4

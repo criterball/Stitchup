@@ -2074,3 +2074,36 @@ kbd {
     height: 36px;
   }
 }
+
+/* Signature vault */
+.vault-title {
+  margin: 14px 0 4px;
+  font-size: 14px;
+}
+.vault-box {
+  padding: 8px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+}
+.vault-box .qs-list {
+  max-height: 240px;
+}
+.vault-form,
+.qs-where {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+.vault-form input {
+  max-width: 280px;
+}
+.qs-where {
+  margin-left: 22px;
+}
+.vault-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}

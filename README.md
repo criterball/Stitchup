@@ -22,8 +22,8 @@ replaced when you save.
 | Print preview with paper size and orientation | Nine colour schemes, the same as on Windows |
 | ![Two documents open in tabs; the OCR menu on a scanned page (Pastel 2 scheme)](docs/screenshots/tabs-ocr-pastel-2.png) | ![Editing a line: the format bar and the installed-font picker (Light Grey scheme)](docs/screenshots/fonts-light-grey.png) |
 | Tabs for open documents; OCR makes scanned pages searchable | Any installed font for a line, shown in its own typeface |
-| ![QuickSign: creating a handwritten signature from a scanned image, locked with a password (Blue scheme)](docs/screenshots/quicksign-blue.png) | |
-| QuickSign: your handwritten signature from a JPG, GIF or PNG | |
+| ![QuickSign: creating a handwritten signature from a scanned image, locked with a password (Blue scheme)](docs/screenshots/quicksign-blue.png) | ![The 2010 ribbon look with named groups (Silver scheme)](docs/screenshots/look-2010-silver.png) |
+| QuickSign: your handwritten signature from a JPG, GIF or PNG | One of four looks: the 2010 ribbon |
 
 > **⚠ Redact in version 0.18.0 and earlier is not safe.** The area looks black, but
 > the text or picture under it can still be in the saved file and can be read with
@@ -40,7 +40,7 @@ not notarized. The first time you open it, right-click it and choose
 **Open**, or run `xattr -dr com.apple.quarantine Stitchup.app`.
 
 > **Android (early test):** `Stitchup-android-v<version>.apk` on the releases page, built by the manual
-> "Android build" workflow. Opens and edits PDFs from the Android file picker (save with Save As: Android gives no permission to change the opened file); printing and
+> "Android build" workflow. Opens, edits and saves PDFs from the Android file picker (in 0.18.1 and earlier only Save As works); printing and
 > OCR are not available there yet.
 
 ## What it does
@@ -95,6 +95,14 @@ not notarized. The first time you open it, right-click it and choose
   time, optionally locked with a password (stored encrypted), like Nitro's
   QuickSign. Kept signatures are listed in the QuickSign drop-down; Manage
   Signatures shows where they are stored and deletes them.
+- **Signature vault** (0.19.0): keep all your signatures in one encrypted file with
+  one password (AES-256-GCM, key from the password by PBKDF2 with 600,000 rounds).
+  Without the password not even the names or the number of signatures can be read.
+  Rename, delete, back up, restore, change the password, and move signatures kept
+  earlier into it. It locks itself after 5 minutes without use and when Stitchup
+  closes. The portable Windows version keeps it beside the program, in
+  `StitchupData`. Know its limits: a forgotten password can't be recovered, and a
+  signature placed in a PDF can be copied by anyone who gets that PDF.
 - **Security:** AES-256 password protection, watermarks, and digital signatures
   (RSA-2048 / SHA-256 PKCS#7, verifiable with OpenSSL). Signing an already
   signed PDF, or saving changes to it, adds an incremental update, so earlier
@@ -110,8 +118,12 @@ not notarized. The first time you open it, right-click it and choose
   oversized images made smaller (150, 300 or 96 dpi).
 - **Navigation and viewing:** find (⌘F, F3), thumbnails, bookmarks, single,
   spread and continuous views, zoom and fit, unlimited undo and redo, and
-  the nine Windows colour schemes. Open by double-clicking in Finder, by
+  thirteen colour schemes, or light and dark like the system. Open by double-clicking in Finder, by
   dragging onto the window, or from the Dock.
+
+- **Looks** (0.19.0, File ▸ Settings ▸ Look): Standard, 2010 ribbon (named groups, soft
+  gradients), Classic toolbar (compact rows of small icons) and Modern (flat and
+  roomy). Each works with every colour scheme.
 
 Progress against the Windows build: [GOALS.md](GOALS.md).
 

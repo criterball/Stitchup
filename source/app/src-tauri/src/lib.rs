@@ -83,6 +83,19 @@ pub fn run() {
             commands::quicksign_save,
             commands::quicksign_load,
             commands::quicksign_delete,
+            commands::vault_status,
+            commands::vault_create,
+            commands::vault_unlock,
+            commands::vault_lock,
+            commands::vault_add,
+            commands::vault_load,
+            commands::vault_rename,
+            commands::vault_delete,
+            commands::vault_change_password,
+            commands::vault_backup,
+            commands::vault_restore,
+            commands::vault_set_aside,
+            commands::vault_move_in,
             commands::ocr_recognize,
             commands::ocr_apply,
             commands::save_recovery,
@@ -105,6 +118,9 @@ pub fn run() {
                 }
                 if let Ok(mut d) = commands::SIGNATURE_DIR.lock() {
                     *d = Some(dir.join("Signatures"));
+                }
+                if let Ok(mut d) = commands::VAULT_DIR.lock() {
+                    *d = Some(commands::portable_dir().unwrap_or_else(|| dir.join("Vault")));
                 }
             }
             // `stitchup file.pdf` from a shell.

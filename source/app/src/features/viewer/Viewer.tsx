@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { useAppState, store, getState, type FormatOp, type EditingLine } from "../../store";
+import { baseName, useAppState, store, getState, type FormatOp, type EditingLine } from "../../store";
 import { bind, unbind, renderPage, getTextRuns, RenderSession, RenderedPage } from "../../adapters/renderAdapter";
 import type { TextRun } from "../../types";
 import { extractTo } from "../../actions";
@@ -867,8 +867,8 @@ export function Viewer() {
             <span className="muted">{tr("Recent files")}</span>
             {app.recent.slice(0, 8).map((p) => (
               <button key={p} className="recent-item" title={p} onClick={() => void store.open(p)}>
-                {p.split(/[\\/]/).pop()}
-                <span className="muted"> — {p.split(/[\\/]/).slice(-2, -1)[0] ?? ""}</span>
+                {baseName(p)}
+                <span className="muted"> — {p.startsWith("content://") ? "" : (p.split(/[\\/]/).slice(-2, -1)[0] ?? "")}</span>
               </button>
             ))}
           </div>
@@ -877,7 +877,7 @@ export function Viewer() {
     );
   if (app.doc.passwordRequired) return <div className="empty-viewer">{tr("🔒 Password required to view this document")}</div>;
   if (err) return <div className="viewer-error">{tr("Renderer failed:")} {err}</div>;
-  if (!session) return <LoadingCard name={app.doc.path.split(/[\\/]/).pop() ?? ""} since={openedAt.current} />;
+  if (!session) return <LoadingCard name={baseName(app.doc.path)} since={openedAt.current} />;
 
   const pageCount = app.doc.pages.length;
   let body: ReactNode;

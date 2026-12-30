@@ -44,6 +44,11 @@ import {
   cmdHeaderFooter,
   type HeaderFooterSpec,
   cmdQuickSignLoad,
+  cmdVaultLoad,
+  cmdVaultLock,
+  cmdVaultStatus,
+  type VaultEntry,
+  type VaultStatus,
   type SavedSignature,
   cmdRedact,
   cmdObjectOp,
@@ -81,9 +86,22 @@ export const isUntitled = (doc: Document | null) => !!doc && doc.path.startsWith
 /** Friendly names for untitled documents (e.g. recovered after a crash). */
 const displayNames = new Map<string, string>();
 
+/** Names of content:// files, asked once each from Android (MainActivity.kt). */
+const uriNames = new Map<string, string>();
+function uriName(uri: string): string {
+  let n = uriNames.get(uri);
+  if (n === undefined) {
+    n = (window as { StitchupAndroid?: { name(uri: string): string } }).StitchupAndroid?.name(uri) ?? "";
+    if (n) uriNames.set(uri, n);
+  }
+  return n;
+}
+
 /** File name for a path, or for an Android content:// URI (best effort). */
 export function baseName(path: string): string {
   if (path.startsWith("content://")) {
+    const real = uriName(path);
+    if (real) return real;
     let last = path.split("/").pop() ?? "";
     try {
       last = decodeURIComponent(last);
@@ -164,6 +182,8 @@ export interface AppState {
   /** QuickSign: saved signatures, and the locked one waiting for its password. */
   signatures: SavedSignature[];
   unlockSignature: SavedSignature | null;
+  /** The signature vault; its signatures are known only while it is open. */
+  vault: VaultStatus;
   /** OS and per-OS features (OCR uses Apple Vision on macOS). */
   platform: { os: string; ocr: boolean };
   /** Interface language (changing it re-renders every translated string). */
@@ -340,6 +360,7 @@ let state: AppState = {
   editingLine: null,
   signatures: [],
   unlockSignature: null,
+  vault: { exists: false, unlocked: false, path: "", signatures: [] },
   platform: { os: "macos", ocr: true },
   lang: language(),
   recent: loadRecent(),
@@ -506,6 +527,8 @@ function legacyCopy(text: string): boolean {
   }
   return ok;
 }
+
+let vaultTimer: ReturnType<typeof setTimeout> | undefined;
 
 export const store = {
   /** `quiet`: no "signed by" notice (the caller says something itself). */
@@ -985,6 +1008,34 @@ export const store = {
       set({ signatures: await cmdQuickSignList() });
     } catch {
       set({ signatures: [] });
+    }
+  },
+
+  /** Read the vault's state; while it is open, look again so the names and
+   *  pictures disappear here too when it locks itself. */
+  async loadVault() {
+    clearTimeout(vaultTimer);
+    try {
+      set({ vault: await cmdVaultStatus() });
+    } catch {
+      set({ vault: { ...state.vault, unlocked: false, signatures: [] } });
+    }
+    if (state.vault.unlocked) vaultTimer = setTimeout(() => void this.loadVault(), 10_000);
+  },
+
+  async lockVault() {
+    await cmdVaultLock();
+    await this.loadVault();
+    notify(tr("Signature vault locked"));
+  },
+
+  async useVaultSignature(s: VaultEntry) {
+    try {
+      this.placeSignature(await signatureFromPng(await cmdVaultLoad(s.id)), s.name);
+    } catch (e) {
+      await this.loadVault();
+      if (state.vault.exists && !state.vault.unlocked) set({ dialog: "quickSignManage" });
+      else notify(tr("Could not use the signature: {0}", (e as { message?: string }).message ?? String(e)));
     }
   },
 

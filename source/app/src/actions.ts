@@ -2,12 +2,12 @@
 //! shortcuts, so every entry point behaves identically.
 
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
-import { getState, store } from "./store";
+import { baseName, getState, store } from "./store";
 
 const PDF = [{ name: "PDF", extensions: ["pdf"] }];
 
 function stem(path: string): string {
-  const name = path.split(/[\\/]/).pop() ?? "document.pdf";
+  const name = baseName(path) || "document.pdf";
   return name.replace(/\.pdf$/i, "") || "document";
 }
 

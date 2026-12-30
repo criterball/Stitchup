@@ -136,7 +136,11 @@ print(json.dumps({n: z.read(n).decode('utf-8','replace') for n in z.namelist()})
 const results = [];
 let page;
 
+/** E2E_ONLY="text": run only the checks whose name contains it. */
+const ONLY = process.env.E2E_ONLY;
+
 async function check(name, fn) {
+  if (ONLY && !name.includes(ONLY)) return;
   try {
     await fn();
     results.push({ ok: true, name });
@@ -820,6 +824,9 @@ await check("Annotate ▸ Highlight / Underline / Strike snap to the dragged tex
     }
     await page.keyboard.press("Escape");
     assert(list.some((a) => a.subtype === sub), `${sub} missing: ${list.map((a) => a.subtype)}`);
+    // The page is drawn again with the new mark; a drag begun during that is lost.
+    await page.waitForFunction(() => !window.__stitchup.state().busy && /^Added/.test(window.__stitchup.state().statusMessage));
+    await page.waitForTimeout(400);
   }
 });
 
@@ -1511,6 +1518,183 @@ await check("Security ▸ QuickSign: a signature from a PNG, kept locked with a 
   await page.locator(".doc-tab.active .doc-tab-close").click();
   await page.locator(".doc-tab", { hasText: "main.pdf" }).click();
   await waitStatus(/main\.pdf/);
+  openPath = MAIN;
+});
+
+await check("Signature vault: create, import a scan, lock, unlock, rename, back up, new password, delete, restore, forgotten password", async () => {
+  const f = path.join(WORK, "vault.pdf");
+  await makePdf(f, [LETTER]);
+  await openViaRibbon(f);
+  const png = path.join(WORK, "vault-scan.png");
+  await makePng(png, 300, 90);
+  const file = (await ipc("vault_status")).path;
+  const backup = path.join(WORK, "Signatures-backup.vault");
+  const shot = (n) => page.screenshot({ path: path.join(OUT, `vault-${n}.png`) });
+  const manage = () => choose("quickSign", "Manage Signatures…");
+  const field = (n) => page.getByLabel(n, { exact: true });
+  const shown = () => page.locator(".vault-box .qs-name b").allInnerTexts();
+  await tab("Security");
+
+  // An unprotected signature from before the vault.
+  const loose = await ipc("quicksign_save", { name: "Loose", png_b64: (await readFile(png)).toString("base64"), password: null });
+
+  await manage();
+  await shot("1-none");
+  await btn("Create Vault…").click();
+  await field("Vault password").fill("short");
+  assert(await btn("Create Vault").isDisabled(), "short password refused");
+  await field("Vault password").fill("pióro 2026");
+  await field("Repeat vault password").fill("pióro 2026");
+  await btn("Create Vault").click();
+  await page.getByText("The vault is empty.").waitFor();
+  await btn("Move to Vault").click();
+  await waitNotice(/“Loose” moved into the vault/);
+  await page.locator(".vault-box .qs-name b", { hasText: "Loose" }).waitFor();
+  assert((await ipc("quicksign_list")).length === 0 && !existsSync(path.join(SIGNATURES, `${loose.id}.json`)), "moved, not copied");
+  await btn("Close").click();
+
+  // A scan imported into the vault and placed.
+  await choose("quickSign", "Create New Signature…");
+  await pick(png);
+  await btn("Choose Image…").click();
+  await page.locator(".qs-preview img").waitFor();
+  await page.getByText("The vault is open: the signature is added to it.").waitFor();
+  await field("Signature name").fill("Jan Kowalski");
+  await shot("2-new");
+  await btn("Save & Place Signature").click();
+  await waitNotice(/“Jan Kowalski” saved in the signature vault/);
+  const [x, y] = await emptySpot(1, 0.55, 0.75);
+  await page.mouse.click(x, y);
+  await waitStatus(/Inserted image signature “Jan Kowalski”/);
+  const raw = (await readFile(file)).toString("latin1");
+  assert(!/Kowalski|Loose|iVBORw0KGgo/.test(raw), "nothing readable in the file");
+
+  // Lock from the menu: the names are gone; a wrong password is refused.
+  await choose("quickSign", "Lock Signature Vault");
+  await waitNotice(/vault locked/);
+  assert((await page.evaluate(() => window.__stitchup.state().vault.signatures.length)) === 0, "nothing left in the window");
+  await rb("quickSign").click();
+  assert(!(await page.locator(".rb-choices").innerText()).includes("Kowalski"), "no names in the menu");
+  await page.locator(".rb-choices").getByRole("menuitem", { name: "🔒 Unlock Signature Vault…" }).click();
+  await field("Vault password").fill("not this one");
+  await btn("Unlock").click();
+  await page.getByText("Wrong password — try again").waitFor();
+  await field("Vault password").fill("pióro 2026");
+  await btn("Unlock").click();
+  await page.locator(".vault-box .qs-row").first().waitFor();
+  assert((await shown()).sort().join() === "Jan Kowalski,Loose", (await shown()).join());
+
+  const row = (n) => page.locator(".vault-box .qs-row", { hasText: n });
+  await row("Loose").getByRole("button", { name: "Rename…" }).click();
+  await field("New name").fill("Initials");
+  await btn("Rename").click();
+  await row("Initials").waitFor();
+  await shot("3-open");
+  await pick(backup);
+  await btn("Back Up…").click();
+  await waitNotice(/Backup of the vault saved/);
+
+  // New password; then delete one and bring it back from the backup (old password).
+  await btn("Change Password…").click();
+  await field("Current password").fill("wrong wrong");
+  await field("New password").fill("another 2027");
+  await field("Repeat new password").fill("another 2027");
+  await btn("Change Password").click();
+  await page.getByText("Wrong password — try again").waitFor();
+  await field("Current password").fill("pióro 2026");
+  await btn("Change Password").click();
+  await waitNotice(/new password/);
+  await row("Initials").getByRole("button", { name: "Delete…" }).click();
+  await row("Initials").getByRole("button", { name: "Delete", exact: true }).click();
+  await row("Initials").waitFor({ state: "detached" });
+  await pick(backup);
+  await btn("Restore a Backup…").click();
+  await field("Backup password").fill("pióro 2026");
+  await btn("Add from Backup").click();
+  await waitNotice(/added from the backup: 1/);
+  await row("Initials").waitFor();
+
+  // Forgotten password: put away, then restore the backup as the vault.
+  await btn("Lock Now").click();
+  await field("Vault password").waitFor();
+  await shot("4-locked");
+  await pick("Yes");
+  await btn("Forgotten password…").click();
+  await btn("Create Vault…").waitFor();
+  assert((await readdir(path.dirname(file))).some((n) => n.startsWith("Signatures.vault.old-")), "the old vault is kept");
+  await pick(backup);
+  await btn("Restore a Backup…").click();
+  await field("Vault password").fill("pióro 2026");
+  await btn("Restore").click();
+  await page.locator(".vault-box .qs-row").first().waitFor();
+  assert((await shown()).sort().join() === "Initials,Jan Kowalski", (await shown()).join());
+  await row("Initials").getByRole("button", { name: "Place" }).click();
+  await page.locator(".tool-hint", { hasText: "Signature:" }).waitFor();
+  const [x2, y2] = await emptySpot(1, 0.25, 0.85);
+  await page.mouse.click(x2, y2);
+  await waitStatus(/Inserted image signature “Initials”/);
+  await ipc("vault_lock");
+  for (const n of await readdir(path.dirname(file))) if (n.startsWith("Signatures.vault")) await rm(path.join(path.dirname(file), n));
+  await page.evaluate(() => window.__stitchup.store.loadVault());
+
+  await pick("Close");
+  await page.locator(".doc-tab.active .doc-tab-close").click();
+  if (await page.locator(".doc-tab", { hasText: "main.pdf" }).count()) {
+    await page.locator(".doc-tab", { hasText: "main.pdf" }).click();
+    await waitStatus(/main\.pdf/);
+  }
+  assert((await page.evaluate(() => window.__dialog.length)) === 0, "every queued dialog answer was used");
+  openPath = MAIN;
+});
+
+await check("Settings ▸ Look: 2010 ribbon, classic toolbar and modern keep every button; the quick bar works; back to Standard", async () => {
+  const f = path.join(WORK, "looks.pdf");
+  await makePdf(f, [LETTER, LETTER]);
+  await openViaRibbon(f);
+  const setLook = async (name) => {
+    await page.evaluate(() => window.__stitchup.store.setDialog("settings"));
+    await page.getByLabel("Look", { exact: true }).selectOption({ label: name });
+    await page.locator(".modal .modal-actions button").first().click();
+    await page.locator(".modal").waitFor({ state: "detached" });
+  };
+  const TABS = ["Document", "Pages", "Annotate", "Forms", "Zoom", "Navigate", "Security"];
+  const all = async () => {
+    const out = {};
+    for (const t of TABS) {
+      await tab(t);
+      out[t] = (await page.locator(".ribbon-card .rb-btn").evaluateAll((b) => b.map((x) => x.dataset.cmd))).join();
+      const spill = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert(spill <= 0, `${t} is wider than the window by ${spill}`);
+    }
+    return JSON.stringify(out);
+  };
+  const standard = await all();
+  assert((await page.locator(".quick-bar").count()) === 0, "no quick bar in Standard");
+  for (const [name, id] of [["2010 ribbon", "2010"], ["Classic toolbar", "toolbar"], ["Modern", "modern"]]) {
+    await setLook(name);
+    assert((await page.evaluate(() => document.documentElement.dataset.look)) === id, `${name} applied`);
+    assert((await all()) === standard, `${name}: same buttons on every tab`);
+    assert((await page.locator(".search-box").count()) === 1, `${name}: one search box`);
+    const before = (await ipc("render_bytes")).bytes_b64.length;
+    await tab("Pages");
+    await rb("rotate").click();
+    if (await page.locator(".rb-choices").count()) await page.locator(".rb-choices button").first().click();
+    await page.waitForFunction(() => window.__stitchup.state().doc.history.length === 1);
+    await page.locator('.quick-btn[data-quick="undo"]').click();
+    await page.waitForFunction(() => window.__stitchup.state().doc.history.length === 0);
+    assert(before > 0, "document still there");
+    await page.screenshot({ path: path.join(OUT, `look-${id}.png`) });
+  }
+  assert((await page.evaluate(() => localStorage.getItem("stitchup.look"))) === "modern", "remembered");
+  await setLook("Standard");
+  assert((await page.evaluate(() => document.documentElement.dataset.look)) === undefined && (await all()) === standard, "Standard as before");
+  // Everything was undone, so closing asks nothing: no answer may be left queued.
+  await page.locator(".doc-tab.active .doc-tab-close").click();
+  if (await page.locator(".doc-tab", { hasText: "main.pdf" }).count()) {
+    await page.locator(".doc-tab", { hasText: "main.pdf" }).click();
+    await waitStatus(/main\.pdf/);
+  }
+  assert((await page.evaluate(() => window.__dialog.length)) === 0, "every queued dialog answer was used");
   openPath = MAIN;
 });
 

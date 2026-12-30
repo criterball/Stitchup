@@ -6,6 +6,7 @@ import { COMMANDS, matchesKey, runCommand } from "./commands";
 import { installMenu, nativeMenuActive } from "./menu";
 import { onLanguageChange } from "./i18n";
 import { applyTheme, type ThemeName } from "./themes/theme";
+import { applyLook } from "./themes/looks";
 import { cmdClearRecovery, cmdListRecovery, cmdSaveRecovery, cmdTakePendingOpen, type RecoveryEntry } from "./ipc";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { QuickSignManageDialog, QuickSignNewDialog, QuickSignUnlockDialog } from "./features/common/QuickSignDialogs";
@@ -52,6 +53,7 @@ function typing(e: KeyboardEvent): boolean {
 (window as unknown as { __stitchup: unknown }).__stitchup = {
   run: runCommand,
   theme: (t: ThemeName) => applyTheme(t),
+  look: applyLook,
   state: getState,
   store,
 };
@@ -65,6 +67,7 @@ export default function App() {
   // QuickSign: the saved signatures (names, lock state, previews).
   useEffect(() => {
     void store.loadSignatures();
+    void store.loadVault();
     void store.loadPlatform();
   }, []);
 

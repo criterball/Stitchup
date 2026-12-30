@@ -773,3 +773,73 @@
 772|niewidoczny (bez ramki na stronie)
 773|{0} podpis — szczegóły w Zabezpieczenia ▸ Podpisy‖{0} podpisy — szczegóły w Zabezpieczenia ▸ Podpisy‖{0} podpisów — szczegóły w Zabezpieczenia ▸ Podpisy
 774|⚠ Podpis w tym dokumencie się nie zgadza — szczegóły w Zabezpieczenia ▸ Podpisy
+775|Podpis umieszczony na stronie może skopiować każdy, kto dostanie ten PDF. Sejf chroni podpisy przechowywane tutaj.
+776|Dodaj z kopii
+777|Kopia zapasowa…
+778|Zapisano kopię zapasową sejfu. Otwiera się tym samym hasłem.
+779|Zmień hasło
+780|Zmień hasło…
+781|Wybierz jedno hasło do całego sejfu. Zapomnianego hasła nikt nie odzyska, więc przechowuj je w bezpiecznym miejscu.
+782|Utwórz sejf
+783|Utwórz sejf…
+784|Obecne hasło
+785|Wpisz hasło sejfu podpisów
+786|Wpisz hasło, z którym utworzono tę kopię zapasową.
+787|Zapomniane hasło
+788|Zapomniane hasło…
+789|W sejfie podpisów: zaszyfrowany, jedno hasło do wszystkich (zalecane)
+790|Przechowuj wszystkie podpisy w jednym zaszyfrowanym pliku z jednym hasłem. Bez hasła nie da się odczytać nawet ich nazw.
+791|Zablokuj teraz
+792|Zablokuj sejf podpisów
+793|Przenieś
+794|Przenieś do sejfu
+795|Nowe hasło
+796|Chwileczkę…
+797|Poza sejfem
+798|Hasło kopii zapasowej
+799|Zmień nazwę
+800|Zmień nazwę…
+801|Przywróć
+802|Przywróć kopię zapasową…
+803|Nowa nazwa podpisu: „{0}”
+804|Sejf podpisów
+805|Sejf podpisów zablokowany
+806|Przywrócono sejf podpisów, liczba podpisów: {0}
+807|Podpis „{0}” przeniesiono do sejfu
+808|Podpis „{0}” zapisano w sejfie podpisów
+809|Podpisy dodane z kopii zapasowej: {0}
+810|Stary sejf to teraz: {0}
+811|Plik sejfu był uszkodzony. Przywrócono poprzednią kopię; może brakować ostatniej zmiany.
+812|Sejf ma nowe hasło. Wcześniejsze kopie zapasowe zachowują stare.
+813|Sejf jest pusty.
+814|Sejf jest zablokowany. Wpisz hasło, aby zobaczyć i umieszczać podpisy.
+815|Sejf jest otwarty: podpis zostanie do niego dodany.
+816|Sejf blokuje się sam po 5 minutach bez użycia i przy zamknięciu Stitchup.
+817|To utworzy Twój sejf podpisów. Zapomnianego hasła nikt nie odzyska, więc przechowuj je w bezpiecznym miejscu.
+818|Użyj hasła o długości co najmniej 8 znaków
+819|Plik sejfu:
+820|Hasło sejfu
+821|Bez hasła
+822|Bez hasła nikt nie otworzy tego sejfu, nawet Stitchup. Sejf można odłożyć pod inną nazwą i utworzyć nowy. Jeśli później przypomnisz sobie hasło, stary plik nadal można przywrócić. Odłożyć go teraz?
+823|🔒 Odblokuj sejf podpisów…
+824|Wstążka 2010
+825|Klasyczny pasek narzędzi
+826|Komentarze
+827|Rysowanie
+828|Wymiana
+829|Pola
+830|Dopasowanie
+831|Przejdź do
+832|Wstawianie
+833|Układ
+834|Wygląd
+835|Zaznaczanie
+836|Nowoczesny
+837|Wydruk
+838|Widok strony
+839|Ochrona
+840|Jak w systemie (jasny lub ciemny)
+841|Srebrny
+842|Błękitny
+843|Standardowy
+844|Biały

@@ -22,7 +22,7 @@ function scan(file) {
     if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === "trn" && n.arguments[2] && ts.isStringLiteral(n.arguments[2])) keys.add(n.arguments[2].text);
     if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === "tr" && n.arguments[0] && (ts.isStringLiteral(n.arguments[0]) || ts.isNoSubstitutionTemplateLiteral(n.arguments[0]))) keys.add(n.arguments[0].text);
     if (ts.isPropertyAssignment(n) && PROPS.has(n.name.getText(src)) && (ts.isStringLiteral(n.initializer) || ts.isNoSubstitutionTemplateLiteral(n.initializer)) && hasWords(n.initializer.text)) keys.add(n.initializer.text);
-    if (ts.isVariableDeclaration(n) && n.name.getText(src) === "TOOL_HINT" && n.initializer && ts.isObjectLiteralExpression(n.initializer))
+    if (ts.isVariableDeclaration(n) && ["TOOL_HINT", "GROUP_STARTS"].includes(n.name.getText(src)) && n.initializer && ts.isObjectLiteralExpression(n.initializer))
       n.initializer.properties.forEach((p) => ts.isPropertyAssignment(p) && ts.isStringLiteral(p.initializer) && keys.add(p.initializer.text));
     if (ts.isVariableDeclaration(n) && ARRAYS.has(n.name.getText(src)) && n.initializer && ts.isArrayLiteralExpression(n.initializer))
       n.initializer.elements.forEach((e) => ts.isStringLiteral(e) && keys.add(e.text));

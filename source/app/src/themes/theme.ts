@@ -12,7 +12,14 @@ export type ThemeName =
   | "hc-dark"
   | "hc-light"
   | "pastel-2"
-  | "pastel-3";
+  | "pastel-3"
+  | "silver"
+  | "sky"
+  | "black"
+  | "white";
+
+/** What the user chose: a scheme, or light / dark like the system. */
+export type ThemeChoice = ThemeName | "system";
 
 export const THEMES: { name: ThemeName; label: string; dark: boolean }[] = [
   { name: "light-grey", label: "Light Grey", dark: false },
@@ -24,12 +31,24 @@ export const THEMES: { name: ThemeName; label: string; dark: boolean }[] = [
   { name: "hc-light", label: "High Contrast (Light)", dark: false },
   { name: "pastel-2", label: "Pastel 2", dark: false },
   { name: "pastel-3", label: "Pastel 3", dark: false },
+  { name: "silver", label: "Silver", dark: false },
+  { name: "sky", label: "Sky Blue", dark: false },
+  { name: "white", label: "White", dark: false },
+  { name: "black", label: "Black", dark: true },
 ];
 
 const KEY = "stitchup.theme";
 
-export async function applyTheme(name: ThemeName): Promise<void> {
-  document.documentElement.dataset.theme = name;
+const DARK = window.matchMedia("(prefers-color-scheme: dark)");
+let choice: ThemeChoice = "light-grey";
+const show = () => {
+  document.documentElement.dataset.theme = choice === "system" ? (DARK.matches ? "black" : "white") : choice;
+};
+DARK.addEventListener("change", () => choice === "system" && show());
+
+export async function applyTheme(name: ThemeChoice): Promise<void> {
+  choice = name;
+  show();
   try {
     localStorage.setItem(KEY, name);
   } catch {
@@ -37,13 +56,16 @@ export async function applyTheme(name: ThemeName): Promise<void> {
   }
 }
 
+export const themeChoice = () => choice;
+
 export function currentTheme(): ThemeName {
   return (document.documentElement.dataset.theme as ThemeName) ?? "light-grey";
 }
 
 /** ⌘D (as Ctrl+D on Windows): flip between Light Grey and Dark Blue. */
 export function toggleDark(): Promise<void> {
-  return applyTheme(currentTheme() === "dark-blue" ? "light-grey" : "dark-blue");
+  const dark = THEMES.find((t) => t.name === currentTheme())?.dark;
+  return applyTheme(dark ? "light-grey" : "dark-blue");
 }
 
 /** Re-apply the remembered theme at startup. */
@@ -54,5 +76,5 @@ export async function restoreTheme(): Promise<void> {
   } catch {
     saved = null;
   }
-  if (saved && THEMES.some((t) => t.name === saved)) await applyTheme(saved as ThemeName);
+  if (saved && (saved === "system" || THEMES.some((t) => t.name === saved))) await applyTheme(saved as ThemeChoice);
 }

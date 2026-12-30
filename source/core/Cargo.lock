@@ -1425,6 +1425,7 @@ dependencies = [
  "ttf-parser",
  "unicode-bidi",
  "x509-cert",
+ "zeroize",
 ]
 
 [[package]]

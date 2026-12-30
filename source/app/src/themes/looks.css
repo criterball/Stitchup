@@ -1,0 +1,407 @@
+/* Overall looks, chosen with <html data-look="…">; colours come from the
+   scheme (schemes.css), so each look works with every scheme. Nothing here
+   touches the Standard look. */
+
+/* shared: the quick bar of small buttons */
+.quick-bar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+.quick-btn:hover:not(:disabled) {
+  background: var(--btn-hover);
+  border-color: var(--border-button);
+}
+.quick-btn.active {
+  background: var(--btn-down);
+  border-color: var(--accent);
+}
+.quick-btn.dirty {
+  color: #d13438;
+}
+.quick-btn:disabled {
+  opacity: 0.35;
+}
+.quick-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--card-border);
+}
+
+/* ------------------------------------------------------- 2010 ribbon:
+   soft gradients, named groups, golden highlight, quick bar on top */
+:root[data-look="2010"] {
+  --l-top: color-mix(in srgb, var(--card) 92%, white);
+  --l-bottom: color-mix(in srgb, var(--bg-toolbar) 86%, var(--accent) 14%);
+  --l-line: color-mix(in srgb, var(--card-border) 72%, var(--accent) 28%);
+  --l-gold: linear-gradient(#fffbe6 0%, #ffeeb0 46%, #ffd968 47%, #ffeea6 100%);
+  --l-gold-down: linear-gradient(#f6d08a 0%, #fbc55c 46%, #f7ae33 47%, #fde08d 100%);
+}
+:root[data-look="2010"] .ribbon {
+  background: linear-gradient(var(--l-bottom), color-mix(in srgb, var(--l-bottom) 60%, var(--bg-toolbar)));
+  border-bottom: 1px solid var(--l-line);
+}
+:root[data-look="2010"] .ribbon-strip {
+  display: none;
+}
+:root[data-look="2010"] .quick-row {
+  display: flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 8px;
+}
+:root[data-look="2010"] .quick-title {
+  flex: 1;
+  overflow: hidden;
+  font-size: 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-look="2010"] .ribbon-tabs {
+  gap: 2px;
+  height: 27px;
+  padding-top: 0;
+}
+:root[data-look="2010"] .ribbon-tab {
+  padding: 4px 14px;
+  font-weight: 400;
+  color: var(--fg);
+  border-radius: 3px 3px 0 0;
+}
+:root[data-look="2010"] .ribbon-tab:hover:not(.active) {
+  background: linear-gradient(color-mix(in srgb, var(--l-top) 75%, transparent), transparent);
+  border-color: var(--l-line);
+  border-bottom-color: transparent;
+}
+:root[data-look="2010"] .ribbon-tab.active {
+  background: var(--l-top);
+  border-color: var(--l-line);
+  border-bottom-color: var(--l-top);
+}
+/* the first tab is the coloured one */
+:root[data-look="2010"] .ribbon-tab:first-child {
+  color: var(--on-accent);
+  background: linear-gradient(color-mix(in srgb, var(--accent) 78%, white), var(--accent) 48%, var(--accent-deep) 50%, var(--accent));
+  border-color: var(--accent-deep);
+}
+:root[data-look="2010"] .ribbon-tab:first-child.active {
+  font-weight: 600;
+}
+:root[data-look="2010"] .ribbon-body {
+  padding: 0;
+}
+:root[data-look="2010"] .ribbon-card {
+  align-items: stretch;
+  gap: 0;
+  min-height: 78px;
+  padding: 2px 4px 0;
+  background: linear-gradient(var(--l-top) 0%, color-mix(in srgb, var(--l-top) 82%, var(--l-bottom)) 55%, var(--l-bottom) 100%);
+  border-width: 1px 0 0;
+  border-color: var(--l-line);
+  border-radius: 0;
+}
+.rb-group {
+  display: contents;
+}
+:root[data-look="2010"] .rb-group {
+  display: flex;
+  flex-direction: column;
+  padding: 0 5px;
+  border-right: 1px solid var(--l-line);
+  box-shadow: 1px 0 0 color-mix(in srgb, white 45%, transparent);
+}
+:root[data-look="2010"] .rb-group-items {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+:root[data-look="2010"] .rb-group-name {
+  padding: 0 4px 2px;
+  font-size: 11px;
+  color: var(--fg-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+:root[data-look="2010"] .rb-btn {
+  min-width: 48px;
+  height: 54px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+:root[data-look="2010"] .rb-btn .rb-icon svg {
+  width: 26px;
+  height: 26px;
+}
+:root[data-look="2010"] .rb-btn .rb-icon {
+  color: color-mix(in srgb, var(--accent) 70%, var(--fg));
+}
+:root[data-look="2010"] :is(.rb-btn, .quick-btn, .rb-choices button):hover:not(:disabled) {
+  color: #1b1f24;
+  background: var(--l-gold);
+  border-color: #e0b54a;
+}
+:root[data-look="2010"] :is(.rb-btn:active:not(:disabled), .rb-btn.active, .quick-btn.active) {
+  color: #1b1f24;
+  background: var(--l-gold-down);
+  border-color: #c28a2c;
+}
+:root[data-look="2010"] :is(.rb-btn:hover:not(:disabled), .rb-btn.active) .rb-icon {
+  color: #17407a;
+}
+:root[data-look="2010"] .rb-pagebox,
+:root[data-look="2010"] .ribbon-readout {
+  align-self: center;
+}
+:root[data-look="2010"] .search-box {
+  border-radius: 2px;
+}
+:root[data-look="2010"] .tab-strip {
+  background: var(--l-bottom);
+  border-color: var(--l-line);
+}
+:root[data-look="2010"] .doc-tab {
+  background: linear-gradient(var(--l-top), var(--l-bottom));
+  border-color: var(--l-line);
+  border-radius: 3px 3px 0 0;
+}
+:root[data-look="2010"] .doc-tab.active {
+  background: var(--card);
+  border-bottom-color: var(--card);
+}
+:root[data-look="2010"] .status-bar {
+  color: var(--fg);
+  background: linear-gradient(var(--l-top), var(--l-bottom));
+  border-top: 1px solid var(--l-line);
+}
+:root[data-look="2010"] .status-warn {
+  color: var(--fg);
+}
+:root[data-look="2010"] .modal {
+  border: 1px solid var(--l-line);
+  border-radius: 4px;
+}
+:root[data-look="2010"] :is(.modal-actions, .vault-tools, .qs-actions) button:not(:disabled) {
+  background: linear-gradient(var(--l-top) 48%, var(--l-bottom) 50%);
+  border-radius: 3px;
+}
+:root[data-look="2010"] :is(.modal-actions, .vault-tools, .qs-actions) button:hover:not(:disabled) {
+  color: #1b1f24;
+  background: var(--l-gold);
+  border-color: #e0b54a;
+}
+
+/* ---------------------------------------------------- classic toolbar:
+   one row of small buttons that is always there, one for the chosen topic */
+:root[data-look="toolbar"] .ribbon-strip {
+  display: none;
+}
+:root[data-look="toolbar"] .quick-row {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 6px;
+  background: linear-gradient(var(--card), var(--bg-toolbar));
+  border-bottom: 1px solid var(--card-border);
+}
+:root[data-look="toolbar"] .quick-title {
+  display: none;
+}
+:root[data-look="toolbar"] .quick-row .search-box {
+  border-radius: 2px;
+}
+:root[data-look="toolbar"] .ribbon-tabs {
+  gap: 0;
+  height: 23px;
+  padding: 1px 4px;
+}
+:root[data-look="toolbar"] .ribbon-tab {
+  padding: 1px 9px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fg);
+  border-radius: 2px;
+}
+:root[data-look="toolbar"] .ribbon-tab.active {
+  background: var(--btn-down);
+  border-color: var(--accent);
+}
+:root[data-look="toolbar"] .ribbon-body {
+  padding: 0;
+}
+:root[data-look="toolbar"] .ribbon-card {
+  min-height: 28px;
+  gap: 1px;
+  padding: 1px 6px;
+  background: linear-gradient(var(--card), var(--bg-toolbar));
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+:root[data-look="toolbar"] .rb-btn {
+  flex-direction: row;
+  gap: 4px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 2px;
+}
+:root[data-look="toolbar"] .rb-btn .rb-icon svg {
+  width: 16px;
+  height: 16px;
+}
+:root[data-look="toolbar"] .rb-sep {
+  margin: 3px 4px;
+}
+:root[data-look="toolbar"] .rb-pagebox input {
+  padding: 1px 4px;
+}
+:root[data-look="toolbar"] .tab-strip {
+  height: 25px;
+}
+:root[data-look="toolbar"] .doc-tab {
+  height: 22px;
+  border-radius: 0;
+}
+:root[data-look="toolbar"] .status-bar {
+  height: 22px;
+  color: var(--fg);
+  background: var(--bg-toolbar);
+  border-top: 1px solid var(--card-border);
+}
+:root[data-look="toolbar"] .status-warn {
+  color: var(--fg);
+}
+:root[data-look="toolbar"] .modal {
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------- modern:
+   flat and roomy, no lines where space is enough */
+:root[data-look="modern"] .ribbon {
+  background: var(--card);
+}
+:root[data-look="modern"] .ribbon-strip {
+  display: none;
+}
+:root[data-look="modern"] .ribbon-tabs {
+  align-items: center;
+  gap: 2px;
+  height: 42px;
+  padding: 4px 14px 0;
+}
+:root[data-look="modern"] .ribbon-tab {
+  padding: 6px 14px;
+  margin: 0;
+  font-weight: 500;
+  border-radius: 999px;
+}
+:root[data-look="modern"] .ribbon-tab:hover {
+  border-color: transparent;
+}
+:root[data-look="modern"] .ribbon-tab.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  border-color: transparent;
+}
+:root[data-look="modern"] .quick-bar {
+  margin-left: auto;
+}
+:root[data-look="modern"] .quick-btn {
+  width: 32px;
+  height: 30px;
+  border-radius: 8px;
+}
+:root[data-look="modern"] .quick-btn:hover:not(:disabled) {
+  border-color: transparent;
+}
+:root[data-look="modern"] .search-box {
+  margin-left: 8px;
+  padding: 4px 12px;
+  background: var(--bg);
+  border-color: transparent;
+  border-radius: 999px;
+}
+:root[data-look="modern"] .search-box:focus-within {
+  border-color: var(--accent);
+}
+:root[data-look="modern"] .ribbon-body {
+  padding: 0 12px 6px;
+}
+:root[data-look="modern"] .ribbon-card {
+  gap: 4px;
+  min-height: 60px;
+  padding: 2px;
+  border: none;
+  border-radius: 0;
+}
+:root[data-look="modern"] .rb-btn {
+  gap: 4px;
+  min-width: 64px;
+  height: 54px;
+  border-radius: 10px;
+}
+:root[data-look="modern"] .rb-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  border-color: transparent;
+}
+:root[data-look="modern"] .rb-btn.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-color: transparent;
+}
+:root[data-look="modern"] .rb-btn.active .rb-icon {
+  color: var(--accent);
+}
+:root[data-look="modern"] .rb-choices,
+:root[data-look="modern"] .modal {
+  border-radius: 14px;
+}
+:root[data-look="modern"] .tab-strip {
+  gap: 4px;
+  height: 38px;
+  align-items: center;
+  padding: 0 14px;
+  background: var(--bg);
+  border: none;
+}
+:root[data-look="modern"] .doc-tab {
+  height: 30px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+}
+:root[data-look="modern"] .doc-tab.active {
+  margin: 0;
+  background: var(--card);
+  border: none;
+  box-shadow: 0 1px 3px var(--shadow);
+}
+:root[data-look="modern"] :is(.modal, .pages-pane) button {
+  border-radius: 8px;
+}
+:root[data-look="modern"] :is(.modal, .pages-pane) :is(input, select) {
+  border-radius: 8px;
+}
+:root[data-look="modern"] .status-bar {
+  height: 28px;
+  padding: 0 18px;
+  color: var(--fg-muted);
+  background: var(--card);
+  border-top: 1px solid var(--card-border);
+}
+:root[data-look="modern"] .status-warn {
+  color: var(--fg);
+}

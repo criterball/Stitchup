@@ -6,7 +6,8 @@ import { extractTo, parsePages, splitInto } from "../../actions";
 import { cmdListFields, cmdAboutSoundClear, cmdAboutSoundGet, cmdAboutSoundSet, cmdSaveCompressed, cmdDiscardRecovery, cmdListAttachments, cmdSaveAttachment, cmdSaveEncrypted, cmdSign, cmdSignatureInfo, cmdWriteFile, type AttachmentInfo, type SigInfo, type RecoveryEntry } from "../../ipc";
 import { loadSettings, saveSettings, type Settings } from "../../settings";
 import { FontPicker, fontName, useSystemFonts, type FontChoice } from "./FontPicker";
-import { THEMES, applyTheme, currentTheme, type ThemeName } from "../../themes/theme";
+import { THEMES, applyTheme, themeChoice, type ThemeChoice } from "../../themes/theme";
+import { LOOKS, applyLook, currentLook, type LookName } from "../../themes/looks";
 import { pageImage, toBase64 } from "../../export";
 import { PAPERS, fitOnSheet, printDocument } from "../../print";
 import { renderPage } from "../../adapters/renderAdapter";
@@ -1122,11 +1123,13 @@ export function FontDialog() {
 
 export function SettingsDialog() {
   const [st, setSt] = useState<Settings>(loadSettings);
-  const [scheme, setScheme] = useState<ThemeName>(currentTheme());
+  const [scheme, setScheme] = useState<ThemeChoice>(themeChoice());
+  const [look, setLook] = useState<LookName>(currentLook());
   const [lang, setLang] = useState<Lang>(language());
   function save() {
     saveSettings(st);
     void applyTheme(scheme);
+    applyLook(look);
     if (lang !== language()) setLanguage(lang);
     store.notify(tr("Settings saved"));
     close();
@@ -1167,8 +1170,19 @@ export function SettingsDialog() {
         <input type="checkbox" checked={st.sidebarOnOpen} onChange={(e) => setSt({ ...st, sidebarOnOpen: e.target.checked })} /> {tr("Show the page sidebar")}
       </label>
       <label>
+        {tr("Look")}
+        <select aria-label="Look" value={look} onChange={(e) => setLook(e.target.value as LookName)}>
+          {LOOKS.map((l) => (
+            <option key={l.name} value={l.name}>
+              {tr(l.label)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
         {tr("Colour scheme")}
-        <select aria-label="Colour scheme" value={scheme} onChange={(e) => setScheme(e.target.value as ThemeName)}>
+        <select aria-label="Colour scheme" value={scheme} onChange={(e) => setScheme(e.target.value as ThemeChoice)}>
+          <option value="system">{tr("Same as the system (light or dark)")}</option>
           {THEMES.map((t) => (
             <option key={t.name} value={t.name}>
               {tr(t.label)}

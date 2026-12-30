@@ -29,6 +29,7 @@ unicode-bidi = "0.3"
 aes-gcm = "0.10"
 pbkdf2 = { version = "0.12", features = ["hmac"] }
 base64 = "0.22"
+zeroize = "1"
 serde_json = "1"
 # Compress: decode / re-encode JPEG images when downsampling (MIT / Apache-2.0).
 jpeg-decoder = { version = "0.3", default-features = false }

@@ -50,10 +50,30 @@ pub struct SavedSignature {
     pub preview: Option<String>,
 }
 
-fn rand_bytes<const N: usize>() -> Result<[u8; N], EngineError> {
+pub(crate) fn rand_bytes<const N: usize>() -> Result<[u8; N], EngineError> {
     let mut b = [0u8; N];
     getrandom::fill(&mut b).map_err(|e| crate::err!(ErrorCode::IoError, "random: {e}"))?;
     Ok(b)
+}
+
+pub(crate) fn new_id() -> Result<String, EngineError> {
+    Ok(rand_bytes::<16>()?.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+pub(crate) fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+pub(crate) fn clean_name(name: &str) -> String {
+    let n: String = name.trim().chars().filter(|c| !c.is_control()).take(100).collect();
+    if n.is_empty() { "Signature".into() } else { n }
+}
+
+pub(crate) fn check_png(png: &[u8]) -> Result<(), EngineError> {
+    if !png.starts_with(b"\x89PNG\r\n\x1a\n") || png.len() > MAX_PNG {
+        return Err(crate::err!(ErrorCode::ValidationFailed, "the signature image is not a usable PNG"));
+    }
+    Ok(())
 }
 
 fn key(password: &str, salt: &[u8], rounds: u32) -> [u8; 32] {
@@ -108,15 +128,12 @@ pub fn list(dir: &Path) -> Vec<SavedSignature> {
 
 /// Keep a signature image (PNG). With a password it is stored encrypted.
 pub fn save(dir: &Path, name: &str, png: &[u8], password: Option<&str>) -> Result<SavedSignature, EngineError> {
-    if !png.starts_with(b"\x89PNG\r\n\x1a\n") || png.len() > MAX_PNG {
-        return Err(crate::err!(ErrorCode::ValidationFailed, "the signature image is not a usable PNG"));
-    }
-    let name = name.trim();
-    let name = if name.is_empty() { "Signature" } else { name };
+    check_png(png)?;
+    let name = clean_name(name);
     std::fs::create_dir_all(dir).map_err(|e| crate::err!(ErrorCode::IoError, "could not create the signature folder {}: {e}", dir.display()))?;
-    let id: String = rand_bytes::<16>()?.iter().map(|b| format!("{b:02x}")).collect();
-    let created = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    let mut st = Stored { version: 1, id: id.clone(), name: name.into(), created, png: None, salt: None, nonce: None, data: None, rounds: 0 };
+    let id = new_id()?;
+    let created = now();
+    let mut st = Stored { version: 1, id: id.clone(), name, created, png: None, salt: None, nonce: None, data: None, rounds: 0 };
     match password {
         Some(pw) => {
             if pw.chars().count() < 4 {

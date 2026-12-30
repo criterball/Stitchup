@@ -1828,6 +1828,186 @@ pub fn quicksign_delete(id: String, password: Option<String>) -> Result<(), Engi
     stitchup_core::quicksign::delete(&signature_dir(), &id, password.as_deref())
 }
 
+// ---------------------------------------------------------------------------
+// Signature vault: one encrypted file, one password. Only the key stays in
+// memory while it is open; it is wiped after VAULT_IDLE_SECS without use.
+// ---------------------------------------------------------------------------
+
+/// Beside the app for the portable version, else in the app's data folder.
+pub static VAULT_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
+pub static VAULT_IDLE_SECS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(5 * 60);
+
+struct OpenVault {
+    key: stitchup_core::vault::VaultKey,
+    used: std::time::SystemTime,
+}
+
+static VAULT: Mutex<Option<OpenVault>> = Mutex::new(None);
+
+#[derive(serde::Serialize)]
+pub struct VaultStatus {
+    exists: bool,
+    unlocked: bool,
+    path: String,
+    signatures: Vec<stitchup_core::vault::VaultEntry>,
+}
+
+fn vault_path() -> PathBuf {
+    VAULT_DIR.lock().ok().and_then(|g| g.clone()).unwrap_or_else(signature_dir).join("Signatures.vault")
+}
+
+/// The portable version has a `StitchupData` folder beside the program.
+pub fn portable_dir() -> Option<PathBuf> {
+    let d = std::env::current_exe().ok()?.parent()?.join("StitchupData");
+    d.is_dir().then_some(d)
+}
+
+fn vault_state() -> std::sync::MutexGuard<'static, Option<OpenVault>> {
+    let mut g = VAULT.lock().unwrap_or_else(|e| e.into_inner());
+    let idle = std::time::Duration::from_secs(VAULT_IDLE_SECS.load(std::sync::atomic::Ordering::Relaxed));
+    // A clock set back counts as "too long" as well.
+    if g.as_ref().is_some_and(|v| v.used.elapsed().map_or(true, |t| t >= idle)) {
+        *g = None;
+    }
+    g
+}
+
+fn vault_opened(key: stitchup_core::vault::VaultKey) {
+    let new = {
+        let mut g = vault_state();
+        g.replace(OpenVault { key, used: std::time::SystemTime::now() }).is_none()
+    };
+    if new {
+        // Wipe the key on time even when nothing asks for it.
+        std::thread::spawn(|| {
+            while vault_state().is_some() {
+                std::thread::sleep(std::time::Duration::from_secs(5));
+            }
+        });
+    }
+}
+
+fn with_vault<T>(f: impl FnOnce(&std::path::Path, &stitchup_core::vault::VaultKey) -> Result<T, EngineError>) -> Result<T, EngineError> {
+    let mut g = vault_state();
+    let v = g.as_mut().ok_or_else(|| EngineError::new(ErrorCode::PasswordRequired, "the signature vault is locked"))?;
+    v.used = std::time::SystemTime::now();
+    let r = f(&vault_path(), &v.key);
+    // Another window gave the vault a new password: this key is of no use now.
+    if matches!(&r, Err(e) if e.code == ErrorCode::PermissionDenied && e.message == "wrong password") && stitchup_core::vault::list(&vault_path(), &v.key).is_err() {
+        *g = None;
+        return Err(EngineError::new(ErrorCode::PasswordRequired, "the signature vault is locked"));
+    }
+    r
+}
+
+/// Looking doesn't count as use, so the vault still locks itself.
+#[tauri::command(async)]
+pub fn vault_status() -> VaultStatus {
+    let p = vault_path();
+    let mut g = vault_state();
+    let list = g.as_ref().map(|v| stitchup_core::vault::list(&p, &v.key));
+    if matches!(list, Some(Err(_))) {
+        *g = None;
+    }
+    VaultStatus { exists: stitchup_core::vault::exists(&p), unlocked: g.is_some(), path: p.to_string_lossy().into_owned(), signatures: list.and_then(|l| l.ok()).unwrap_or_default() }
+}
+
+#[tauri::command(async)]
+pub fn vault_create(password: String) -> Result<(), EngineError> {
+    stitchup_core::vault::create(&vault_path(), &password).map(vault_opened)
+}
+
+/// `true`: the file was damaged and the previous copy was put back.
+#[tauri::command(async)]
+pub fn vault_unlock(password: String) -> Result<bool, EngineError> {
+    let (k, restored) = stitchup_core::vault::unlock(&vault_path(), &password)?;
+    vault_opened(k);
+    Ok(restored)
+}
+
+#[tauri::command(async)]
+pub fn vault_lock() {
+    *VAULT.lock().unwrap_or_else(|e| e.into_inner()) = None;
+}
+
+#[tauri::command(async)]
+pub fn vault_add(name: String, png_b64: String) -> Result<String, EngineError> {
+    let png = B64.decode(png_b64.as_bytes()).map_err(|e| EngineError::new(ErrorCode::ValidationFailed, format!("bad image data: {e}")))?;
+    with_vault(|p, k| stitchup_core::vault::add(p, k, &name, &png, None))
+}
+
+#[tauri::command(async)]
+pub fn vault_load(id: String) -> Result<String, EngineError> {
+    with_vault(|p, k| stitchup_core::vault::get(p, k, &id)).map(|b| B64.encode(b))
+}
+
+#[tauri::command(async)]
+pub fn vault_rename(id: String, name: String) -> Result<(), EngineError> {
+    with_vault(|p, k| stitchup_core::vault::rename(p, k, &id, &name))
+}
+
+#[tauri::command(async)]
+pub fn vault_delete(id: String) -> Result<(), EngineError> {
+    with_vault(|p, k| stitchup_core::vault::delete(p, k, &id))
+}
+
+#[tauri::command(async)]
+pub fn vault_change_password(old: String, new: String) -> Result<(), EngineError> {
+    stitchup_core::vault::change_password(&vault_path(), &old, &new).map(vault_opened)
+}
+
+/// Save the encrypted file somewhere else, as a backup.
+#[tauri::command(async)]
+pub fn vault_backup(target: String) -> Result<(), EngineError> {
+    let target = PathBuf::from(target);
+    let here = vault_path();
+    if target == here || (target.exists() && std::fs::canonicalize(&target).ok() == std::fs::canonicalize(&here).ok()) {
+        return Err(EngineError::new(ErrorCode::ValidationFailed, "choose another place than the vault itself"));
+    }
+    let bytes = with_vault(stitchup_core::vault::export)?;
+    write_atomic(&target, &bytes).map(|_| ())
+}
+
+/// Bring back a backup: as the vault when there is none, else its missing
+/// signatures are added to the open vault. Returns how many came in.
+#[tauri::command(async)]
+pub fn vault_restore(source: String, password: String) -> Result<usize, EngineError> {
+    let bytes = read_path(std::path::Path::new(&source))?;
+    let p = vault_path();
+    if stitchup_core::vault::exists(&p) {
+        // The backup's own password: a wrong one must not lock the vault.
+        return with_vault(|p, k| stitchup_core::vault::merge(p, k, &bytes, &password));
+    }
+    let k = stitchup_core::vault::restore(&p, &bytes, &password)?;
+    let n = stitchup_core::vault::list(&p, &k)?.len();
+    vault_opened(k);
+    Ok(n)
+}
+
+/// Password forgotten: rename the vault so a new one can be made.
+#[tauri::command(async)]
+pub fn vault_set_aside() -> Result<String, EngineError> {
+    vault_lock();
+    stitchup_core::vault::set_aside(&vault_path()).map(|p| p.to_string_lossy().into_owned())
+}
+
+/// Move a signature kept outside the vault into it; the old file is removed
+/// only after the vault gave the same picture back.
+#[tauri::command(async)]
+pub fn vault_move_in(id: String, password: Option<String>) -> Result<(), EngineError> {
+    let dir = signature_dir();
+    let old = stitchup_core::quicksign::list(&dir).into_iter().find(|s| s.id == id).ok_or_else(|| EngineError::new(ErrorCode::ValidationFailed, "that signature no longer exists"))?;
+    let png = stitchup_core::quicksign::load(&dir, &id, password.as_deref())?;
+    with_vault(|p, k| {
+        let new = stitchup_core::vault::add(p, k, &old.name, &png, Some(old.created))?;
+        if stitchup_core::vault::get(p, k, &new)? != png {
+            return Err(EngineError::new(ErrorCode::IoError, "the signature could not be checked in the vault; the old one was kept"));
+        }
+        Ok(())
+    })?;
+    stitchup_core::quicksign::delete(&dir, &id, password.as_deref())
+}
+
 fn recovery_dir() -> Result<PathBuf, EngineError> {
     let d = RECOVERY_DIR
         .lock()

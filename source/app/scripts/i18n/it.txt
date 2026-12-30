@@ -773,3 +773,73 @@
 772|invisibile (nessun riquadro sulla pagina)
 773|{0} firma — dettagli in Sicurezza ▸ Firme‖{0} firme — dettagli in Sicurezza ▸ Firme
 774|⚠ Una firma in questo documento non corrisponde — dettagli in Sicurezza ▸ Firme
+775|Una firma posizionata su una pagina può essere copiata da chiunque riceva quel PDF. La cassaforte protegge quelle conservate qui.
+776|Aggiungi dal backup
+777|Esegui backup…
+778|Backup della cassaforte salvato. Si apre con la stessa password.
+779|Cambia password
+780|Cambia password…
+781|Scegli una sola password per tutta la cassaforte. Nessuno può recuperare una password dimenticata: conservala in un posto sicuro.
+782|Crea cassaforte
+783|Crea cassaforte…
+784|Password attuale
+785|Inserisci la password della cassaforte delle firme
+786|Inserisci la password con cui è stato creato questo backup.
+787|Password dimenticata
+788|Password dimenticata…
+789|Nella cassaforte delle firme: cifrata, una password per tutte (consigliato)
+790|Conserva tutte le firme in un unico file cifrato con una sola password. Senza la password non si possono leggere nemmeno i nomi.
+791|Blocca ora
+792|Blocca la cassaforte delle firme
+793|Sposta
+794|Sposta nella cassaforte
+795|Nuova password
+796|Un momento…
+797|Fuori dalla cassaforte
+798|Password del backup
+799|Rinomina
+800|Rinomina…
+801|Ripristina
+802|Ripristina un backup…
+803|Firma rinominata in “{0}”
+804|Cassaforte delle firme
+805|Cassaforte delle firme bloccata
+806|Cassaforte delle firme ripristinata, firme contenute: {0}
+807|Firma “{0}” spostata nella cassaforte
+808|Firma “{0}” salvata nella cassaforte delle firme
+809|Firme aggiunte dal backup: {0}
+810|La vecchia cassaforte ora è: {0}
+811|Il file della cassaforte era danneggiato. È stata ripristinata la copia precedente; l’ultima modifica potrebbe mancare.
+812|La cassaforte ha una nuova password. I backup precedenti mantengono quella vecchia.
+813|La cassaforte è vuota.
+814|La cassaforte è bloccata. Inserisci la password per vedere e posizionare le tue firme.
+815|La cassaforte è aperta: la firma viene aggiunta.
+816|La cassaforte si blocca dopo 5 minuti senza utilizzo e alla chiusura di Stitchup.
+817|Questo crea la tua cassaforte delle firme. Nessuno può recuperare una password dimenticata: conservala in un posto sicuro.
+818|Usa una password di almeno 8 caratteri
+819|File della cassaforte:
+820|Password della cassaforte
+821|Senza password
+822|Senza la password nessuno può aprire questa cassaforte, nemmeno Stitchup. La cassaforte può essere messa da parte con un altro nome, così puoi crearne una nuova. Se più tardi ricordi la password, il vecchio file può ancora essere ripristinato. Metterla da parte ora?
+823|🔒 Sblocca la cassaforte delle firme…
+824|Barra multifunzione 2010
+825|Barra degli strumenti classica
+826|Commenti
+827|Disegno
+828|Scambio
+829|Campi
+830|Adatta
+831|Vai a
+832|Inserisci
+833|Layout
+834|Aspetto
+835|Evidenziazione
+836|Moderno
+837|Stampa
+838|Vista pagina
+839|Protezione
+840|Come il sistema (chiaro o scuro)
+841|Argento
+842|Azzurro
+843|Standard
+844|Bianco

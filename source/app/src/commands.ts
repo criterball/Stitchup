@@ -340,9 +340,12 @@ export const COMMANDS: Command[] = [
   { id: "sign", label: "Sign", menu: "Sign Document…", tip: "Add a digital signature and save a signed copy", icon: "sign", tab: "Security", enabled: hasDoc, active: isTool("sign"), run: () => store.setDialog("sign") },
   { id: "quickSign", label: "QuickSign", menu: "QuickSign", tip: "Place your handwritten signature (from a JPG, GIF or PNG); keep it for next time, optionally locked with a password", icon: "pen", tab: "Security", enabled: hasDoc,
     choices: () => [
+      ...getState().vault.signatures.map((g) => ({ label: g.name, run: () => void store.useVaultSignature(g) })),
+      ...(getState().vault.exists && !getState().vault.unlocked ? [{ label: "🔒 Unlock Signature Vault…", run: () => store.setDialog("quickSignManage") }] : []),
       ...getState().signatures.map((g) => ({ label: `${g.protected ? "🔒 " : ""}${g.name}`, run: () => void store.useSignature(g) })),
       { label: "Create New Signature…", run: () => store.setDialog("quickSignNew") },
       { label: "Manage Signatures…", run: () => store.setDialog("quickSignManage") },
+      ...(getState().vault.unlocked ? [{ label: "Lock Signature Vault", run: () => void store.lockVault() }] : []),
     ], run: () => {} },
   { id: "sigInfo", label: "Signatures", menu: "Signatures…", tip: "See who digitally signed this document, when, and whether it has changed since", icon: "sig-info", tab: "Security", enabled: hasDoc, run: () => store.showSignatures() },
   { id: "annRedact", label: "Redact", tip: "Drag over content to permanently remove it and black it out", icon: "redact", tab: "Security", enabled: hasDoc, active: isTool("redact"), run: toolCmd("redact") },
