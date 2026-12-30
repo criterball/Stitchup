@@ -1352,3 +1352,13 @@ project root on 2026-09-30 13:51 from outside this session — decide its fate.
   returns an error. Compare with Tauri's template again when the cli is updated.
 - Linux: main.rs switches WebKit's DMABUF renderer off in virtual machines and without /dev/dri/renderD*.
 - e2e: E2E_ONLY="part of a name" runs only those checks.
+
+2026-12-30 — v0.19.0: TESTS OF THE FINAL BUILDS (5f375ed), not released yet
+- macOS 26 (VM, Intel): 105 engine + app tests, e2e 93/93; the built app opens a PDF and quits. Apple processor half not run.
+- Windows 10 (VM): setup on a system without WebView2 finishes in one go; portable (vault in StitchupData) and MSI open and close.
+  After a setup install + uninstall the MSI goes to the same per-user folder instead of Program Files; it works there.
+- Android 16 (emulator): installs over 0.18.1, Open asks for write access, Redact + Save changes the same file and the text is
+  gone, Recent files still opens after a restart.
+- Linux Mint 22.3 (VM): .deb and AppImage open a PDF. The DMABUF switch in main.rs makes no real difference: about 1.6 s with and
+  without it on a quiet PC, 8-12 s both ways when the PC is busy. The blank start is NOT cured, only not made worse.
+- Measuring a window under X in the VM: its memory first holds old pictures. Use a page with its own colour for every run.
