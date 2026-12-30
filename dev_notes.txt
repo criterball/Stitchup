@@ -1362,3 +1362,6 @@ project root on 2026-09-30 13:51 from outside this session — decide its fate.
 - Linux Mint 22.3 (VM): .deb and AppImage open a PDF. The DMABUF switch in main.rs makes no real difference: about 1.6 s with and
   without it on a quiet PC, 8-12 s both ways when the PC is busy. The blank start is NOT cured, only not made worse.
 - Measuring a window under X in the VM: its memory first holds old pictures. Use a page with its own colour for every run.
+
+2026-12-30 — v0.19.0 RELEASED (tag on 5f375ed, 7 files, checksums compared with the tested ones).
+- NEXT (later goals): OCR on Windows/Linux; Android printing, OCR and links; Redact: bookmarks, attachments, properties, patterns.
