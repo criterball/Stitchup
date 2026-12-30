@@ -1,6 +1,7 @@
 package com.stitchup.editor
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
@@ -38,10 +39,11 @@ class MainActivity : TauriActivity() {
       open.addFlags(
         Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
       )
-      if (open.resolveActivity(packageManager) != null) {
+      // Just try: asking first (resolveActivity) says "no" since Android 11.
+      try {
         super.startActivityForResult(open, requestCode, options)
         return
-      }
+      } catch (_: ActivityNotFoundException) {}
     }
     super.startActivityForResult(intent, requestCode, options)
   }

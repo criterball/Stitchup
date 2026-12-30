@@ -1346,6 +1346,8 @@ project root on 2026-09-30 13:51 from outside this session — decide its fate.
   Place: app data/Vault, or StitchupData beside the program when that folder exists (portable zip).
 - Looks: <html data-look>, themes/looks.ts + looks.css. Standard has no attribute and no rule of its own.
 - Android: MainActivity turns GET_CONTENT into OPEN_DOCUMENT (writable, permission kept) and gives the file's real name.
+  The GitHub build is signed with a throwaway key (no repository secrets): sign it again here with the permanent key
+  (zipalign, then apksigner with private/android) before a release, or it will not install over the previous version.
 - Windows setup: packaging/windows/installer.nsi = Tauri's template (cli 2.11.4) + registry check when WebView2's installer
   returns an error. Compare with Tauri's template again when the cli is updated.
 - Linux: main.rs switches WebKit's DMABUF renderer off in virtual machines and without /dev/dri/renderD*.
